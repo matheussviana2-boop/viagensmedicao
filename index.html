@@ -252,7 +252,7 @@ details summary{cursor:pointer;font-weight:800;font-size:16px}
 /* ============================ CONFIGURAÇÃO ============================ */
 // URL /exec do App da Web do Apps Script. Dentro do próprio Apps Script o painel usa google.script.run e não precisa disso.
 // Vazio e fora do Apps Script = usa a amostra real copiada do Grid (MUSA 01 a 16/12; Aperam e Cipalam 15 e 16/12).
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwWIY2Qp5avXNRsj83N1S5pTy317DRnOFpssFBsevZ5f0MkT_v85rCL7U87B1WNUv3ntw/exec';
 const AMOSTRA = 'dados_amostra.json';
 // o painel abre com o mês atual e o anterior (a planilha guarda todo o histórico); aumente para ver mais meses
 const MESES_PAINEL = 2;
@@ -308,7 +308,8 @@ const F = { dia: '', set: '', lin: '', st: '', tipo: 'linha', vei: '', mot: '', 
 /* ============================ CARGA ============================ */
 async function obterJson() {
   if (window.google && google.script && google.script.run) return new Promise((ok, falha) => google.script.run.withSuccessHandler(s => ok(typeof s === 'string' ? JSON.parse(s) : s)).withFailureHandler(falha).dadosPainel(INICIO, '2099-12-31'));
-  const r = await fetch(API_URL ? API_URL + '?formato=json&de=' + INICIO + '&ate=2099-12-31' : AMOSTRA); if (!r.ok) throw new Error('resposta ' + r.status);
+  const url = API_URL ? API_URL + '?formato=json&de=' + INICIO + '&ate=2099-12-31' : AMOSTRA, r = await fetch(url);
+  if (!r.ok) throw new Error('resposta ' + r.status + ' ao buscar ' + (API_URL ? 'o App da Web' : 'a amostra "' + AMOSTRA + '" (a API_URL está vazia neste arquivo)'));
   const rd = r.body.getReader(), partes = []; let rec = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); rec += value.length; $('cargaTxt').textContent = Math.round(rec / 1024) + ' KB recebidos'; $('cargaBarra').style.width = Math.min(95, rec / 15000) + '%'; }
   return JSON.parse(new TextDecoder().decode(await new Blob(partes).arrayBuffer()));
