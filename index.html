@@ -10,7 +10,7 @@
 <style>
 /* Medição · Conferência de viagens · Univale · Núcleo de Qualidade e Performance · cores oficiais teal #00A19B e aqua #10CFC9 */
 :root{color-scheme:light;--fundo:#EEF3F2;--card:#fff;--esc:#00574F;--esc2:#00463F;--teal:#00A19B;--aqua:#10CFC9;--claro:#8EE3DE;--ink:#10231F;--ink2:#4A5F5B;--ink3:#7A8C88;--borda:#DCE6E4;--crit:#E0303E;--aten:#E58A00;--info:#2F6FDB;--ok:#0E9F6E;--oc:#A9B8B5}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{overflow-x:clip}body{margin:0;background:var(--fundo);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.15}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -38,115 +38,122 @@ h1,h2,h3{margin:0;line-height:1.15}button,select,input{font:inherit;color:inheri
   <nav class="abas" aria-label="Visões"><button data-v="ind" class="on">Indicadores</button><button data-v="conf">Conferência de viagens</button></nav>
 </div></header>
 
-<main class="wrap" style="padding-top:18px;padding-bottom:40px">
+<style>
+.barra{background:var(--esc2);position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(16,35,31,.22)}
+.barra .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.seg,.per{display:flex;gap:6px;align-items:center}
+.seg button,.per .mb{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#E3F6F4;font-weight:700;white-space:nowrap}
+.seg button:hover,.per .mb:hover{background:rgba(255,255,255,.12)}
+.seg button.on,.per .mb.on{background:var(--aqua);border-color:var(--aqua);color:#00332E}
+.per{position:relative}.per .mb{padding:0 14px}
+.per .seta{width:44px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:20px;line-height:1}.per .seta:disabled{opacity:.35;cursor:default}
+.per .cal{min-height:44px;min-width:190px;border-radius:8px;border:1px solid #fff;background:#fff;color:var(--esc2);font-weight:700;padding:0 12px;display:flex;gap:9px;align-items:center;white-space:nowrap}
+.per .cal svg{width:18px;height:18px;flex:none}
+.barra :focus-visible{outline-color:#fff}
+.pop{position:absolute;top:calc(100% + 8px);left:0;width:324px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border:1px solid var(--borda);border-radius:12px;box-shadow:0 16px 40px rgba(16,35,31,.28);padding:12px}
+.pop :focus-visible{outline-color:var(--teal)}
+.pop .tt{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:6px}
+.pop .tt button{width:40px;height:40px;border:0;border-radius:8px;background:none;font-size:20px;color:var(--esc)}.pop .tt button:hover:not(:disabled){background:#E3F6F4}.pop .tt button:disabled{opacity:.25;cursor:default}
+.grade{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.grade span{font-size:11.5px;font-weight:700;color:var(--ink3);padding:4px 0}
+.grade button{position:relative;height:40px;border:0;border-radius:8px;background:none;font-weight:600;font-variant-numeric:tabular-nums}
+.grade button:hover:not(:disabled){background:#E3F6F4}.grade button:disabled{color:#BCC8C5;font-weight:400;cursor:default}
+.grade button.hj{box-shadow:inset 0 0 0 1.5px var(--teal)}.grade button.on{background:var(--esc);color:#fff}
+.grade button i{position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--crit)}.grade button.on i{background:#FFB3B9}
+.pop .pe{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--borda);margin-top:8px;padding-top:10px;font-size:12px;color:var(--ink2)}
+.pop .pe i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--crit);margin-right:5px}
+.pop .pe button{border:1px solid var(--esc);background:#fff;color:var(--esc);border-radius:8px;min-height:38px;padding:0 12px;font-weight:700;font-size:13px}
+@media(max-width:1080px){.barra .wrap{justify-content:flex-start}}
+@media(max-width:700px){.barra{position:relative}#secDet{scroll-margin-top:12px}.barra .wrap{gap:8px;padding-top:8px;padding-bottom:8px}.seg,.per{width:100%;overflow-x:visible}.seg button{flex:1;padding:0 6px;font-size:14px}.per{flex-wrap:wrap}.per .cal{flex:1 1 calc(100% - 100px);min-width:0;max-width:calc(100% - 100px);justify-content:center}.per .mb{flex:1 1 40%;padding:0 6px;font-size:14px}}
+</style>
+<div class="barra"><div class="wrap">
+  <div class="seg" id="segSet" role="group" aria-label="Setor"></div>
+  <div class="per" id="per" role="group" aria-label="Período">
+    <button class="seta" id="dAnt" aria-label="Dia anterior">‹</button>
+    <button class="cal" id="bCal" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="bCalT">Escolher dia</span></button>
+    <button class="seta" id="dPro" aria-label="Próximo dia">›</button>
+    <button class="mb" id="bMA">Mês atual</button><button class="mb" id="bMP">Mês anterior</button>
+    <div class="pop" id="pop" role="dialog" aria-label="Calendário" hidden></div>
+  </div>
+</div></div>
+<main class="wrap" style="padding-top:16px;padding-bottom:40px">
 <style>
 .cab{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.cab h1{font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--esc2)}
+.cab h1{font-size:clamp(22px,2.6vw,30px);font-weight:800;color:var(--esc2)}
 .cab p{margin:4px 0 0;color:var(--ink2);font-size:14px}
-.selo{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.selo span{background:#fff;border:1px solid var(--borda);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}.selo b{color:var(--ink)}
-.selo .am{border-color:#F3C77A;background:#FFF7E8}
 </style>
-<div class="cab"><div><h1 id="titulo">Indicadores de qualidade da medição</h1><p id="subtitulo">Grid de Viagens da Brasilsat · rotina diária D-1 · clique em qualquer número para ver as viagens</p></div>
-  <div class="selo"><span id="sFonte">Carregando…</span><span id="sBase"></span></div></div>
+<div class="cab"><div><h1 id="titulo">Medição</h1><p id="subtitulo"></p></div>
+</div>
 <div id="erro" class="card" style="display:none;border-color:var(--crit);margin-bottom:12px"></div>
 <div id="carga" class="card" style="margin-bottom:12px"><b>Carregando viagens…</b> <span id="cargaTxt" style="color:var(--ink2)"></span><div style="height:5px;background:var(--borda);border-radius:4px;margin-top:8px"><div id="cargaBarra" style="height:100%;width:2%;background:var(--teal);border-radius:4px"></div></div></div>
 
 <style>
-.filtros{display:flex;gap:0;flex-wrap:wrap;align-items:stretch;padding:8px 10px;margin-bottom:8px;position:sticky;top:0;z-index:40}
-.campo{flex:1 1 170px;display:grid;gap:1px;padding:4px 12px;border-right:1px solid var(--borda)}
-.campo label{font-weight:700;font-size:12.5px}
-.campo select{border:1px solid var(--borda);border-radius:6px;background:#fff;padding:6px 8px;font-size:15px;min-height:38px;width:100%}
-.fAcoes{display:flex;gap:8px;align-items:center;padding-left:12px;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--esc);background:var(--esc);color:#fff;font-weight:700}
 .btn.sec{background:#fff;color:var(--esc)}
-.ativos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;min-height:6px}
+.ativos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ativos:empty{display:none}
 .ativos button{border:1px solid var(--teal);background:#E3F6F4;color:var(--esc2);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
 .ativos button span{margin-left:6px;color:var(--teal)}
-@media(max-width:700px){.campo{border-right:0;flex-basis:45%}}
 </style>
-<section class="card filtros" aria-label="Filtros">
-  <div class="campo"><label for="fDia">Período</label><select id="fDia"></select></div>
-  <div class="campo"><label for="fSet">Setor</label><select id="fSet"></select></div>
-  <div class="campo"><label for="fLin">Linha</label><select id="fLin"></select></div>
-  <div class="campo"><label for="fSt">Status da viagem</label><select id="fSt"><option value="">Todos os status</option><option value="real">Realizadas</option><option value="nao">Não realizadas</option><option value="err">Com inconsistência</option></select></div>
-  <div class="campo"><label for="fTipo">Tipo de viagem</label><select id="fTipo"><option value="linha">Programadas e avulsas</option><option value="prog">Só programadas</option><option value="avulsa">Só avulsas</option><option value="ociosa">Só ociosas</option><option value="">Todas (com ociosas)</option></select></div>
-  <div class="fAcoes"><button class="btn sec" id="bLimpa">Limpar filtros</button></div>
-</section>
 <div class="ativos" id="ativos"></div>
 
 <!-- ======================= VISÃO EXECUTIVA ======================= -->
 <div id="vInd">
 <style>
-.lin1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.25fr);gap:14px;margin-bottom:14px}
-.lin2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.05fr) minmax(0,.9fr);gap:14px;margin-bottom:14px}
-@media(max-width:1150px){.lin1,.lin2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lin1>:first-child,.lin2>:first-child{grid-column:1/-1}}
-@media(max-width:700px){.lin1,.lin2{grid-template-columns:minmax(0,1fr)}}
-.exe{background:linear-gradient(135deg,var(--esc) 0%,var(--esc2) 100%);color:#fff;border:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 20px;align-items:center;padding:22px}
-.exe svg{width:58px;height:58px;color:#fff}
-.exe .pc{white-space:nowrap;font-size:clamp(36px,3.8vw,54px);font-weight:800;line-height:1}.exe .pc small{display:block;font-size:20px;font-weight:600;margin-top:4px}
-.exe dl{justify-self:end;margin:0;display:grid;grid-template-columns:auto auto;gap:6px 18px;border-left:1px solid rgba(255,255,255,.35);padding-left:20px;font-size:14px}
-.exe dt{color:#CFEDEA;white-space:nowrap}.exe dd{margin:0;font-weight:800;font-size:19px;text-align:right}
-.exe dd button{background:none;border:0;color:#fff;font:inherit;padding:0;text-decoration:underline dotted rgba(255,255,255,.5);text-underline-offset:4px}
-.exe .bar{grid-column:1/-1;height:12px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-top:10px}.exe .bar i{display:block;height:100%;background:var(--aqua);border-radius:8px}
-.exe .rod{grid-column:1/-1;font-size:13px;color:#CFEDEA}
-@media(max-width:520px){.exe{grid-template-columns:1fr}.exe svg{display:none}.exe dl{border:0;padding:0}}
-.don{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
-.don svg{width:150px;height:150px}.don .n{font-size:40px;font-weight:800;color:var(--crit);line-height:1}.don p{margin:4px 0 0;color:var(--ink2);font-size:14px}
-.don button{background:none;border:0;padding:0;text-align:left}
-.lnh svg{display:block;width:100%;height:190px}
-</style>
-<div class="lin1">
-  <section class="card exe" aria-label="Execução das viagens programadas">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3M8 7h8"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/></svg>
-    <div class="pc"><span id="ePc">–</span><small>de execução</small></div>
-    <dl><dt>Viagens programadas</dt><dd id="eProg">–</dd><dt>Realizadas</dt><dd id="eReal">–</dd><dt>Não realizadas</dt><dd><button id="eNao" title="Ver as viagens não realizadas">–</button></dd></dl>
-    <div class="bar"><i id="eBar" style="width:0"></i></div>
-    <div class="rod" id="eRod"></div>
-  </section>
-  <section class="card" aria-labelledby="tDon"><h2 id="tDon">Viagens com inconsistência</h2>
-    <div class="don"><svg id="donut" viewBox="0 0 120 120" role="img" aria-label="Percentual de viagens com inconsistência"></svg>
-      <button id="donBtn" title="Ver as viagens com inconsistência"><div class="n" id="dN">–</div><p id="dTxt"></p></button></div></section>
-  <section class="card lnh" aria-labelledby="tLn"><h2 id="tLn">Evolução do índice de inconsistências <small id="lnSub"></small></h2><svg id="linha"></svg></section>
-</div>
-
-<style>
-.med{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.med .card{padding:14px 16px}.med small{display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}
-.med b{display:block;font-size:clamp(22px,2.2vw,28px);font-weight:800;line-height:1.15;margin-top:4px;color:var(--esc2)}.med span{font-size:12.5px;color:var(--ink3)}
+.her{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.lin2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;margin-bottom:14px}
+@media(max-width:1000px){.lin2,.her{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.lin1{grid-template-columns:minmax(0,1fr)}}
+.hero{padding:18px 20px 12px;display:flex;flex-direction:column}
+.hero h2{justify-content:space-between;margin-bottom:12px}
+.hero .par{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 30px;align-items:end}
+.hero .par small{display:block;font-size:13.5px;font-weight:600;color:var(--ink2)}.hero .par small i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hero .par b{display:block;font-size:clamp(28px,3.1vw,42px);font-weight:800;line-height:1.1;color:var(--esc2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .pc{text-align:right}
+.hero .bar{height:12px;background:#E1EBE9;border-radius:8px;overflow:hidden;margin:12px 0 8px}.hero .bar i{display:block;height:100%;background:var(--aqua);border-radius:8px}
+.hero .nota{font-size:13.5px;color:var(--ink2);min-height:24px;margin-bottom:10px}
+.hero .nota button{background:none;border:0;padding:0;color:var(--crit);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cons{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:auto;font-variant-numeric:tabular-nums}
+.cons th{font-size:12px;font-weight:700;color:var(--ink2);text-align:right;padding:6px 8px;background:#F3F7F6}.cons th:first-child,.cons td:first-child{text-align:left}
+.cons td{padding:0 8px;height:40px;border-top:1px solid var(--borda);text-align:right}.cons tr[data-m]{cursor:pointer}.cons tr[data-m]:hover{background:#F3FBFA}.cons tr.on{background:#E3F6F4}
+.cons td button{background:none;border:0;padding:0;font-weight:700;text-align:left}.cons td small{color:var(--ink3);font-weight:500;margin-left:4px}
+@media(max-width:520px){.cons{font-size:12.5px}.cons th,.cons td{padding-left:4px;padding-right:4px}.hero .par{grid-template-columns:auto auto;gap:10px 22px}.hero .pc{grid-column:1/-1;text-align:left}.cons td small{display:block;margin:0}}
+.lnh svg{display:block;width:100%;height:250px}
+.med{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.med .card{padding:12px 16px}.med small{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+.med b{display:block;font-size:clamp(20px,2vw,26px);font-weight:800;line-height:1.15;margin-top:4px;color:var(--esc2)}.med span{font-size:12.5px;color:var(--ink2)}
 .med .proj{background:#E3F6F4;border-color:#B8E6E2}
-@media(max-width:1150px){.med{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){.med{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.med{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.km svg{display:block;width:100%;height:270px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.alt{display:inline-flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden}.alt button{border:0;background:#fff;padding:0 14px;min-height:36px;font-size:13px;font-weight:700;color:var(--ink2)}.alt button.on{background:var(--esc);color:#fff}
+.rk{overflow-x:auto}.rk table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rk th{font-size:12px;color:var(--ink2);text-align:right;font-weight:700;padding:6px 8px;background:#F3F7F6}.rk td{padding:9px 8px;border-top:1px solid var(--borda);text-align:right}
+.rk th:first-child,.rk td:first-child{text-align:left}.rk tr[data-s]{cursor:pointer}.rk tr[data-s]:hover{background:#F3FBFA}.rk tr.on{background:#E3F6F4}
+.pill{display:inline-block;border-radius:6px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.pa button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--borda);background:#fff;padding:5px 6px;text-align:left;min-height:46px}
+.pa button:hover{background:#F3FBFA}.pa button.on{background:#FFF6F3;box-shadow:inset 3px 0 0 var(--c)}.pa button.z{opacity:.5}
+.pa .ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.pa .ic svg{width:18px;height:18px}.pa .q{font-size:20px;font-weight:800;color:var(--c)}.pa b{font-size:14px}
+.pa small{display:block;color:var(--ink2);font-size:12px}
+#secDet{scroll-margin-top:84px}@media(max-width:1080px){#secDet{scroll-margin-top:170px}}
 </style>
-<section class="med" aria-label="Medição previsto e realizado">
-  <div class="card"><small>Viagens previstas</small><b id="mVp">–</b><span id="mVps"></span></div>
+<div class="her">
+  <section class="card hero" id="hV" aria-label="Viagens previstas e realizadas"></section>
+  <section class="card hero" id="hK" aria-label="KM previsto e realizado"></section>
+</div>
+<section class="med" aria-label="Fora da programação e total">
   <div class="card"><small>Viagens avulsas</small><b id="mVa">–</b><span id="mVas"></span></div>
-  <div class="card"><small>KM previsto</small><b id="mKp">–</b><span id="mKps"></span></div>
-  <div class="card"><small>KM realizado nas programadas</small><b id="mKr">–</b><span id="mKrs"></span></div>
+  <div class="card"><small>Viagens ociosas</small><b id="mOc">–</b><span id="mOcs"></span></div>
   <div class="card"><small>KM total rodado</small><b id="mKt">–</b><span id="mKts"></span></div>
   <div class="card proj"><small id="mPjT">Projeção do mês</small><b id="mPj">–</b><span id="mPjs"></span></div>
 </section>
-<style>
-.km svg{display:block;width:100%;height:250px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.rk table{width:100%;border-collapse:collapse;font-size:14px}
-.rk th{font-size:12px;color:var(--ink2);text-align:left;font-weight:700;padding:6px 8px;background:#F3F7F6}
-.rk td{padding:9px 8px;border-top:1px solid var(--borda)}.rk tr[data-s]{cursor:pointer}.rk tr[data-s]:hover{background:#F3FBFA}.rk tr.on{background:#E3F6F4}
-.pill{display:inline-block;border-radius:6px;padding:2px 10px;font-weight:700;font-size:13px}
-.pa button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:1px solid var(--borda);background:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px;text-align:left;min-height:48px}
-.pa button:hover{border-color:var(--c)}.pa button.on{background:#FFF6F3;border-color:var(--c)}
-.pa .ic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
-.pa .ic svg{width:20px;height:20px}.pa .q{font-size:24px;font-weight:800;color:var(--c);border-left:1px solid var(--borda);padding-left:12px}
-.pa small{display:block;color:var(--ink3);font-size:12px}
-</style>
 <div class="lin2">
-  <section class="card km" aria-labelledby="tKm"><h2 id="tKm">KM previsto × KM realizado <small id="kmSub"></small></h2>
-    <div class="leg"><span><i style="background:var(--esc)"></i>KM previsto (programadas)</span><span><i style="background:var(--aqua)"></i>KM realizado (programadas)</span><span><i style="background:#B9C9C6"></i>KM total rodado (tudo, com ociosas)</span></div>
-    <svg id="kmSvg"></svg></section>
-  <section class="card rk" aria-labelledby="tRk"><h2 id="tRk">Setores com maior índice de inconsistência</h2>
-    <table><thead><tr><th>#</th><th>Setor</th><th style="text-align:right">Viagens</th><th style="text-align:right">Inconsistências</th><th style="text-align:right">Índice</th></tr></thead><tbody id="rkSet"></tbody></table>
-    <p style="font-size:12.5px;color:var(--ink3);margin:10px 0 0">Índice = viagens com inconsistência crítica ou de atenção ÷ viagens realizadas · clique no setor para filtrar</p></section>
-  <section class="card pa" aria-labelledby="tPa"><h2 id="tPa">Pontos de atenção</h2><div id="pontos"></div></section>
+  <section class="card pa" aria-labelledby="tPa"><h2 id="tPa">Onde atacar <small id="paSub"></small></h2><div id="pontos"></div></section>
+  <section class="card rk" aria-labelledby="tRk"><h2 id="tRk"></h2><table><thead id="rkH"></thead><tbody id="rkSet"></tbody></table>
+    <p style="font-size:12.5px;color:var(--ink2);margin:10px 0 0" id="rkN"></p></section>
 </div>
+  <section class="card km" style="margin-bottom:14px" aria-labelledby="tKm"><h2 style="justify-content:space-between"><span id="tKm">Previsto × realizado por dia</span><span class="alt" role="group" aria-label="Medida do gráfico"><button data-g="km" class="on">KM</button><button data-g="vg">Viagens</button></span></h2>
+    <div class="leg" id="kmLeg"></div><svg id="kmSvg"></svg></section>
 
 <style>
 .tb{overflow-x:auto}
@@ -163,7 +170,7 @@ h1,h2,h3{margin:0;line-height:1.15}button,select,input{font:inherit;color:inheri
 .er{display:inline-block;border-radius:6px;padding:1px 8px;margin:1px 4px 1px 0;font-size:12.5px;font-weight:600;white-space:nowrap}
 .er.crit{background:#FDE3E5;color:#B4202C}.er.aten{background:#FFF1D6;color:#9A5B00}.er.info{background:#E4EDFC;color:#1F4FA8}
 .mais{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--ink2)}
-.busca{border:1px solid var(--borda);border-radius:8px;padding:8px 12px;font-size:16px;min-width:220px}
+.busca{border:1px solid var(--borda);border-radius:8px;padding:8px 12px;font-size:15px;font-weight:500;width:290px;max-width:100%}.card h2 .btn{font-size:14px}
 @media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--borda)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--ink3)}.stack td:empty{display:none}.tb td.nu{text-align:left}}
 </style>
 <style>
@@ -173,11 +180,6 @@ h1,h2,h3{margin:0;line-height:1.15}button,select,input{font:inherit;color:inheri
 .pl .bb{display:inline-block;width:70px;height:8px;background:#EEF3F2;border-radius:4px;vertical-align:1px;margin-right:6px;overflow:hidden}.pl .bb i{display:block;height:100%;background:var(--aqua)}
 .pl tfoot td{font-weight:800;border-top:2px solid var(--esc)}
 </style>
-<section class="card pl" style="margin-bottom:14px" aria-labelledby="tPl"><h2 id="tPl" style="justify-content:space-between">Previsto × realizado por linha <span><button class="btn sec" id="bPl">Ver todas as linhas</button></span></h2>
-  <table class="stack"><thead><tr><th>Setor</th><th>Linha</th><th>Tipo</th><th class="nu">Viagens previstas</th><th class="nu">Realizadas</th><th class="nu">Não realizadas</th><th class="nu">KM previsto</th><th class="nu">KM realizado</th><th class="nu">Realizado / previsto</th><th class="nu">KM total</th></tr></thead><tbody id="plB"></tbody><tfoot id="plF"></tfoot></table>
-  <p style="font-size:12.5px;color:var(--ink3);margin:8px 0 0">KM realizado = km das viagens previstas que aconteceram · KM total = tudo que a linha rodou, inclusive avulsas · clique numa linha para filtrar o painel</p></section>
-<section class="card pl" style="margin-bottom:14px" aria-labelledby="tFc" id="secFech" hidden><h2 id="tFc">Meses fechados <small>consolidado no fechamento mensal (dia 3 de cada mês) · aba Fechamento da planilha</small></h2>
-  <table class="stack"><thead><tr><th>Mês</th><th>Setor</th><th class="nu">Viagens previstas</th><th class="nu">Realizadas</th><th class="nu">Execução</th><th class="nu">Não realizadas</th><th class="nu">Avulsas</th><th class="nu">KM previsto</th><th class="nu">KM realizado</th><th class="nu">Realizado / previsto</th><th class="nu">KM total</th><th>Fechado em</th></tr></thead><tbody id="fcB"></tbody></table></section>
 <section class="card" aria-labelledby="tDet" id="secDet">
   <h2 id="tDet" style="justify-content:space-between">Detalhamento das viagens com inconsistência <span style="display:flex;gap:8px;flex-wrap:wrap"><input class="busca" id="busca" type="search" placeholder="Buscar prefixo, motorista, linha…" aria-label="Buscar no detalhamento"><button class="btn sec" id="bCopia">Exportar (copiar CSV)</button></span></h2>
   <div class="tb"><table class="stack"><thead><tr><th data-k="dia">Data</th><th data-k="setor">Setor</th><th data-k="pref">Prefixo</th><th data-k="linha">Linha</th><th data-k="stv">Status da viagem</th><th data-k="nerr">Tipo de inconsistência</th><th data-k="kp" style="text-align:right">KM previsto</th><th data-k="kr" style="text-align:right">KM realizado</th><th data-k="sp">Horário previsto</th><th data-k="sr">Horário realizado</th></tr></thead><tbody id="tbody"></tbody></table></div>
@@ -197,7 +199,7 @@ h1,h2,h3{margin:0;line-height:1.15}button,select,input{font:inherit;color:inheri
 @media(max-width:1100px){.duas{grid-template-columns:minmax(0,1fr)}}
 .hm{display:grid;gap:2px;font-size:12px;overflow-x:auto}.hm .r{display:contents}
 .hm .l{color:var(--ink2);padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
-.hm button{border:0;border-radius:3px;height:24px;font-weight:700;font-size:11px;color:#fff;padding:0;min-width:20px}.hm button.on{outline:2px solid var(--ink);outline-offset:-1px}
+.hm button{border:0;border-radius:3px;height:24px;font-weight:700;font-size:11px;color:#fff;padding:0;min-width:0}.hm button.on{outline:2px solid var(--ink);outline-offset:-1px}
 .hm .h{color:var(--ink3);background:none;font-weight:600;line-height:1.1;padding-bottom:3px}.hm .h.on{color:var(--ink)}
 .ev{display:flex;align-items:flex-end;gap:4px;height:220px;padding-top:18px}
 .ev button{flex:1;display:flex;flex-direction:column-reverse;height:100%;border:0;background:none;padding:0;position:relative}
@@ -232,6 +234,12 @@ details summary{cursor:pointer;font-weight:800;font-size:16px}
   <section class="card" aria-labelledby="tEv"><h2 id="tEv">Viagens por dia <small>clique na coluna para ver o dia</small></h2><div class="ev" id="ev"></div><div class="evx" id="evx"></div>
     <div class="leg" style="margin-top:8px"><span><i style="background:var(--teal)"></i>Sem inconsistência</span><span><i style="background:var(--info)"></i>Só informativo</span><span><i style="background:var(--aten)"></i>Atenção</span><span><i style="background:var(--crit)"></i>Crítico</span></div></section>
 </div>
+  <section class="card lnh" style="margin-bottom:14px" aria-labelledby="tLn"><h2 id="tLn">Índice de inconsistências por dia <small id="lnSub"></small></h2><svg id="linha"></svg></section>
+<section class="card pl" style="margin-bottom:14px" aria-labelledby="tPl"><h2 id="tPl" style="justify-content:space-between">Previsto × realizado por linha <span><button class="btn sec" id="bPl">Ver todas as linhas</button></span></h2>
+  <table class="stack"><thead><tr><th>Setor</th><th>Linha</th><th>Tipo</th><th class="nu">Viagens previstas</th><th class="nu">Realizadas</th><th class="nu">Não realizadas</th><th class="nu">KM previsto</th><th class="nu">KM realizado</th><th class="nu">Realizado / previsto</th><th class="nu">KM total</th></tr></thead><tbody id="plB"></tbody><tfoot id="plF"></tfoot></table>
+  <p style="font-size:12.5px;color:var(--ink3);margin:8px 0 0">KM realizado = km das viagens previstas que aconteceram · KM total = tudo que a linha rodou, inclusive avulsas · clique numa linha para filtrar o painel</p></section>
+<section class="card pl" style="margin-bottom:14px" aria-labelledby="tFc" id="secFech" hidden><h2 id="tFc">Meses fechados <small>consolidado no fechamento mensal (dia 3 de cada mês) · aba Fechamento da planilha · inclui as viagens com menos de 5 min</small></h2>
+  <table class="stack"><thead><tr><th>Mês</th><th>Setor</th><th class="nu">Viagens previstas</th><th class="nu">Realizadas</th><th class="nu">Execução</th><th class="nu">Não realizadas</th><th class="nu">Avulsas</th><th class="nu">KM previsto</th><th class="nu">KM realizado</th><th class="nu">Realizado / previsto</th><th class="nu">KM total</th><th>Fechado em</th></tr></thead><tbody id="fcB"></tbody></table></section>
 <section class="card" aria-labelledby="tRg"><details><summary id="tRg">Como cada inconsistência é identificada (regras e limites ajustáveis)</summary>
   <p style="color:var(--ink2);font-size:13.5px;margin:8px 0 0">Cada viagem recebe um flag: <b>Programada</b> (linha com horário e km previsto cadastrados), <b>Avulsa</b> (linha sem programação, como linha especial ou OPM) ou <b>Ociosa</b> (OCIOSO, DESLOCAMENTO VAZIO, APERTO DE RODAS ou INSTALAÇÃO no nome). Avulsas e ociosas não têm horário nem km previsto, então só entram nas regras que não dependem deles. Mudar um limite recalcula o painel na hora, só na sua tela.</p>
   <div class="regras" id="regras"></div></details></section>
@@ -240,8 +248,8 @@ details summary{cursor:pointer;font-weight:800;font-size:16px}
 </main>
 
 <style>
-.gaveta{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:#fff;border-left:1px solid var(--borda);box-shadow:-20px 0 40px rgba(16,35,31,.18);z-index:3000;transform:translateX(105%);transition:transform .2s;overflow-y:auto;padding:18px}
-.gaveta.on{transform:none}.gaveta h3{font-size:20px}.gaveta .fx{float:right;width:44px;height:44px;border-radius:8px;border:1px solid var(--borda);background:#fff;font-size:20px}
+.gaveta{position:fixed;inset:0 0 0 auto;width:min(460px,100%);background:#fff;border-left:1px solid var(--borda);z-index:3000;transform:translateX(105%);transition:transform .2s;overflow-y:auto;padding:18px}
+.gaveta.on{transform:none;box-shadow:-20px 0 40px rgba(16,35,31,.18)}.gaveta h3{font-size:20px}.gaveta .fx{float:right;width:44px;height:44px;border-radius:8px;border:1px solid var(--borda);background:#fff;font-size:20px}
 .gaveta dl{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:14px;margin:14px 0}.gaveta dt{color:var(--ink3)}.gaveta dd{margin:0}
 .gaveta .it{border-left:4px solid var(--c);background:#F6F9F8;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}.gaveta .it b{color:var(--c)}
 </style>
@@ -258,7 +266,8 @@ const AMOSTRA = 'dados_amostra.json';
 const MESES_PAINEL = 2;
 const INICIO = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (MESES_PAINEL - 1)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; })();
 const OCIOSA = /OCIOS|DESLOCAMENTO VAZIO|APERTO DE RODAS|INSTALA/i;
-const R = { tolKm: 20, brancoSeg: 120, ociosaMax: 40, atipicoX: 3, atipicoMin: 15, durX: 2, durMin: 45, velMax: 90, sobrepMin: 1 };
+// minViagem: viagem realizada com menos que isso (em minutos, entre início e fim) sai de todos os números do painel
+const R = { minViagem: 5, tolKm: 20, brancoSeg: 120, ociosaMax: 40, atipicoX: 3, atipicoMin: 15, durX: 2, durMin: 45, velMax: 90, sobrepMin: 1 };
 const TIPOS = [
   ['naoreal', 'Viagem não realizada', 'crit', 'Viagem programada que terminou o dia sem ser feita (status Programada ou Não realizada).'],
   ['semkm', 'KM zerado', 'crit', 'Viagem de linha concluída com km real zerado (e que não é viagem em branco).'],
@@ -302,7 +311,7 @@ const pct = (a, b) => b ? f1(100 * a / b) + '%' : '—';
 const hoje = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 
 /* ============================ ESTADO ============================ */
-let FECH = null, V = [], DIAS = [], SETORES = [], fonte = '', atualizado = '', mostra = 25, ordem = { k: 'dia', up: false }, selViagem = null, visao = 'ind', TB = [];
+let FECH = null, TODAS = [], CURTAS = [], mesAtual = '', mesAnt = '', calMes = '', medida = 'km', V = [], DIAS = [], SETORES = [], fonte = '', atualizado = '', mostra = 25, ordem = { k: 'dia', up: false }, selViagem = null, visao = 'ind', TB = [];
 const F = { dia: '', set: '', lin: '', st: '', tipo: 'linha', vei: '', mot: '', erro: '', grupo: '', grav: new Set() };
 
 /* ============================ CARGA ============================ */
@@ -318,7 +327,7 @@ async function carregar() {
   try {
     const j = await obterJson(); if (!j.ok) throw new Error(j.erro || 'a API não devolveu dados');
     const k = {}; j.campos.forEach((n, i) => k[n] = i); const g = (l, n) => k[n] == null ? '' : l[k[n]];
-    V = j.linhas.map((l, i) => {
+    TODAS = j.linhas.map((l, i) => {
       const v = { id: i, dia: String(g(l, 'dia')).slice(0, 10), setor: String(g(l, 'setor') || 'Sem setor'), pref: String(g(l, 'veiculo')), placa: String(g(l, 'placa')), etil: String(g(l, 'etilometro')) === '1', mot: String(g(l, 'motorista') || '').trim(),
         st: String(g(l, 'status')), cod: String(g(l, 'linha_cod')).trim(), linha: String(g(l, 'linha')).trim(), kp: num(g(l, 'km_prev')), kr: num(g(l, 'km_real')), sent: String(g(l, 'sentido')),
         pax: num(g(l, 'passageiros')), sp: String(g(l, 'saida_prog')), sr: String(g(l, 'saida_real')), ss: String(g(l, 'st_saida')), cp: String(g(l, 'cheg_prog')), cr: String(g(l, 'cheg_real')), sc: String(g(l, 'st_cheg')), obs: String(g(l, 'observacao') || '').trim() };
@@ -329,9 +338,9 @@ async function carregar() {
       v.dif = v.kp > 1 && v.real ? (v.kr - v.kp) / v.kp * 100 : null; return v;
     }).filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v.dia));
     FECH = j.fechamentos && j.fechamentos.linhas && j.fechamentos.linhas.length ? j.fechamentos : null;
-    DIAS = [...new Set(V.map(v => v.dia))].sort(); SETORES = (j.setores || []).concat([...new Set(V.map(v => v.setor))]).filter((s, i, a) => a.indexOf(s) === i);
+    SETORES = (j.setores || []).concat([...new Set(TODAS.map(v => v.setor))]).filter((s, i, a) => a.indexOf(s) === i);
     fonte = j.fonte === 'amostra' || (!API_URL && !(window.google && google.script)) ? 'amostra' : 'api'; atualizado = j.atualizado || '';
-    regras(); avaliar(); montarFiltros(); render(); $('carga').style.display = 'none';
+    regras(); recalcular(); periodoInicial(); render(); $('carga').style.display = 'none';
   } catch (e) {
     $('carga').style.display = 'none'; $('erro').style.display = 'block';
     $('erro').innerHTML = '<b>Não foi possível carregar as viagens.</b><br>' + esc(e.message || e) + '<br><small style="color:var(--ink2)">Confira a API_URL no início do script e se o App da Web está implantado com acesso para quem vai abrir o painel.</small>';
@@ -339,6 +348,13 @@ async function carregar() {
 }
 
 /* ============================ REGRAS ============================ */
+function recalcular() {
+  const curta = v => v.stv === 'Realizada' && v.dur != null && v.dur < R.minViagem * 60;
+  CURTAS = TODAS.filter(curta); V = TODAS.filter(v => !curta(v)); V.forEach((v, i) => v.id = i);
+  DIAS = [...new Set(TODAS.map(v => v.dia))].sort(); avaliar();
+}
+// "Viagem em branco" só existe se o limite dela for maior que o corte de viagens curtas
+const ativo = t => t !== 'branco' || R.brancoSeg > R.minViagem * 60;
 function avaliar() {
   const med = new Map(), grp = new Map();
   V.forEach(v => { if (!v.oc && v.real && !(v.kp > 1) && v.kr > 0) { const c = v.setor + '|' + v.cod + '|' + v.sent; (grp.get(c) || grp.set(c, []).get(c)).push(v.kr); } });
@@ -373,27 +389,55 @@ const naPer = d => !F.dia || (F.dia.length === 7 ? d.slice(0, 7) === F.dia : d =
 const grupoT = () => F.grupo ? PONTOS.find(p => p[0] === F.grupo)[1] : null;
 const errsDe = v => v.err.filter(e => (!F.grav.size || F.grav.has(e.g)) && (!F.erro || e.t === F.erro) && (!F.grupo || grupoT().includes(e.t)));
 const comFiltroErro = () => F.erro || F.grupo || F.grav.size || F.st === 'err';
+const diasMes = () => DIAS.filter(d => d.slice(0, 7) === F.dia.slice(0, 7));
 const passaSt = v => !F.st || (F.st === 'real' ? v.real : F.st === 'nao' ? v.nao : true);
 const passaTipo = v => !F.tipo || (F.tipo === 'linha' ? !v.oc : F.tipo === 'prog' ? v.cat === 'Programada' : F.tipo === 'avulsa' ? v.cat === 'Avulsa' : v.oc);
-const filtrar = (ig, semTipo) => { const ign = k => String(ig || '').split(',').includes(k); return V.filter(v => (ign('dia') || naPer(v.dia)) && (ign('set') || !F.set || v.setor === F.set) && (ign('lin') || !F.lin || v.cod === F.lin) && passaSt(v) &&
+const filtrar = (ig, semTipo) => { const ign = k => String(ig || '').split(',').includes(k); return V.filter(v => (ign('dia') || naPer(v.dia)) && (ign('set') || !F.set || v.setor === F.set) && (ign('lin') || !F.lin || v.cod === F.lin) && (ign('st') || passaSt(v)) &&
   (semTipo || passaTipo(v)) && (!F.vei || v.pref === F.vei) && (!F.mot || (F.mot === '#' ? !v.mot : v.mot === F.mot)) &&
   (ign('erro') || !comFiltroErro() || (F.st === 'err' && !F.erro && !F.grupo && !F.grav.size ? v.grave : errsDe(v).length))); };
-function montarFiltros() {
-  const meses = [...new Set(DIAS.map(d => d.slice(0, 7)))];
-  $('fDia').innerHTML = '<option value="">' + (DIAS.length ? dBr(DIAS[0]) + '/' + DIAS[0].slice(0, 4) + ' a ' + dBr(DIAS[DIAS.length - 1]) + '/' + DIAS[DIAS.length - 1].slice(0, 4) : 'Todo o período') + '</option>' +
-    meses.reverse().map(m => '<option value="' + m + '">Mês: ' + MESES[+m.slice(5) - 1] + '/' + m.slice(0, 4) + '</option>').join('') + DIAS.slice().reverse().map(d => '<option value="' + d + '">' + sem(d) + ', ' + dBr(d) + '/' + d.slice(0, 4) + '</option>').join('');
-  listas();
+/* ============================ PERÍODO E SETOR ============================ */
+const MESN = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeMes = m => MESN[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4), maiu = s => s.charAt(0).toUpperCase() + s.slice(1), ehDia = () => F.dia.length === 10;
+function periodoInicial() {
+  const ms = [...new Set(DIAS.map(d => d.slice(0, 7)))], h = hoje.slice(0, 7);
+  mesAtual = ms.includes(h) ? h : ms[ms.length - 1] || h; mesAnt = ms.filter(m => m < mesAtual).pop() || ''; F.dia = mesAtual;
 }
+function irPara(p) { F.dia = p; render(); }
+function barra() {
+  $('segSet').innerHTML = [''].concat(SETORES).map(s => '<button data-s="' + esc(s) + '" class="' + (F.set === s ? 'on' : '') + '" aria-pressed="' + (F.set === s) + '">' + esc(s || 'Todos') + '</button>').join('');
+  $('segSet').querySelectorAll('button').forEach(b => b.onclick = () => { const s = b.dataset.s; F.set = s; F.lin = ''; render(); [...$('segSet').children].find(x => x.dataset.s === s).focus({ preventScroll: true }); });
+  $('bCalT').textContent = ehDia() ? sem(F.dia) + ', ' + dBr(F.dia) + '/' + F.dia.slice(0, 4) : 'Escolher um dia';
+  $('bMA').textContent = 'Mês atual (' + MESES[+mesAtual.slice(5) - 1] + ')'; $('bMP').hidden = !mesAnt; if (mesAnt) $('bMP').textContent = 'Mês anterior (' + MESES[+mesAnt.slice(5) - 1] + ')';
+  [['bMA', mesAtual], ['bMP', mesAnt]].forEach(([b, m]) => { $(b).classList.toggle('on', F.dia === m); $(b).setAttribute('aria-pressed', F.dia === m); });
+  const [a, p] = vizinhos(); $('dAnt').disabled = !a; $('dPro').disabled = !p;
+  const ult = diasMes().pop();
+  $('titulo').textContent = (visao === 'ind' ? 'Medição' : 'Conferência de viagens') + ' · ' + (F.set || 'Todos os setores');
+  $('subtitulo').textContent = ehDia() ? 'Dia ' + dBr(F.dia) + '/' + F.dia.slice(0, 4) + ' (' + sem(F.dia) + ')' : 'Consolidado de ' + nomeMes(F.dia) + (F.dia === hoje.slice(0, 7) && ult ? ', até ' + dBr(ult) : '');
+}
+// sem dia escolhido, as setas partem do último dia com dados do mês
+function vizinhos() { const D = diasMes(); if (!ehDia()) return [D[D.length - 1], '']; const i = DIAS.indexOf(F.dia); return [DIAS[i - 1], DIAS[i + 1]]; }
+function calendario(foco) {
+  const meses = [...new Set(DIAS.map(d => d.slice(0, 7)))], i = meses.indexOf(calMes), [a, m] = calMes.split('-').map(Number), n = new Date(a, m, 0).getDate(), p = new Date(a, m - 1, 1).getDay();
+  const nao = new Set(V.filter(v => v.nao && v.dia < hoje && (!F.set || v.setor === F.set)).map(v => v.dia)), tem = new Set(DIAS);
+  let h = '<div class="tt"><button id="cA" aria-label="Mês anterior"' + (i > 0 ? '' : ' disabled') + '>‹</button><span aria-live="polite">' + maiu(MESN[m - 1]) + ' ' + a + '</span><button id="cP" aria-label="Próximo mês"' + (i < meses.length - 1 ? '' : ' disabled') + '>›</button></div><div class="grade">' +
+    ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => '<span aria-hidden="true">' + x + '</span>').join('') + '<span></span>'.repeat(p);
+  for (let d = 1; d <= n; d++) { const k = calMes + '-' + String(d).padStart(2, '0');
+    h += '<button data-d="' + k + '" class="' + (k === F.dia ? 'on' : '') + (k === hoje ? ' hj' : '') + '"' + (tem.has(k) ? '' : ' disabled') + ' aria-label="' + sem(k) + ', ' + dBr(k) + (nao.has(k) ? ', com viagem não realizada' : '') + '">' + d + (nao.has(k) ? '<i></i>' : '') + '</button>'; }
+  $('pop').innerHTML = h + '</div><div class="pe"><span><i></i>Com viagem não realizada</span><button id="cM">Ver o mês todo</button></div>';
+  $('cA').onclick = e => { e.stopPropagation(); calMes = meses[i - 1]; calendario(true); }; $('cP').onclick = e => { e.stopPropagation(); calMes = meses[i + 1]; calendario(true); };
+  $('cM').onclick = () => { const x = calMes; fecharCal(); irPara(x); };
+  const bs = [...$('pop').querySelectorAll('[data-d]')];
+  bs.forEach(b => { b.onclick = () => { fecharCal(); irPara(b.dataset.d); };
+    b.onkeydown = e => { const s = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!s) return; e.preventDefault(); const x = bs[bs.indexOf(b) + s]; if (x && !x.disabled) x.focus(); }; });
+  if (foco) (bs.find(b => b.dataset.d === F.dia) || bs.filter(b => !b.disabled).pop() || $('cM')).focus();
+}
+function fecharCal() { if ($('pop').hidden) return; $('pop').hidden = true; $('bCal').setAttribute('aria-expanded', 'false'); $('bCal').focus({ preventScroll: true }); }
 function listas() {
-  const nSet = new Map(); filtrar('set').forEach(v => nSet.set(v.setor, (nSet.get(v.setor) || 0) + 1));
-  $('fSet').innerHTML = '<option value="">Todos os setores</option>' + SETORES.map(s => '<option value="' + esc(s) + '">' + esc(s) + ' (' + fmt(nSet.get(s) || 0) + ')</option>').join('');
-  const ls = new Map(); filtrar('lin').forEach(v => { const o = ls.get(v.cod) || { n: 0, nome: v.linha }; o.n++; ls.set(v.cod, o); }); if (F.lin && !ls.has(F.lin)) ls.set(F.lin, { n: 0, nome: '' });
-  $('fLin').innerHTML = '<option value="">Todas as linhas</option>' + [...ls].sort((a, b) => a[0].localeCompare(b[0])).map(([k, o]) => '<option value="' + esc(k) + '">' + esc(k + ' · ' + cap(o.nome) + ' (' + fmt(o.n) + ')') + '</option>').join('');
-  $('fDia').value = F.dia; $('fSet').value = F.set; $('fLin').value = F.lin; $('fSt').value = F.st; $('fTipo').value = F.tipo;
   $('fGrav').querySelectorAll('button').forEach(b => { b.classList.toggle('on', F.grav.has(b.dataset.g)); b.setAttribute('aria-pressed', F.grav.has(b.dataset.g)); });
 }
 function pilhas() {
   const p = [];
+  if (F.st) p.push(['st', 'Viagens não realizadas']); if (F.lin) p.push(['lin', 'Linha ' + F.lin]);
   if (F.grupo) p.push(['grupo', F.grupo]); if (F.erro) p.push(['erro', tipoDe(F.erro)[1]]); if (F.vei) p.push(['vei', 'Veículo ' + F.vei]); if (F.mot) p.push(['mot', F.mot === '#' ? 'Sem motorista' : cap(F.mot)]);
   F.grav.forEach(g => p.push(['g:' + g, NOMEG[g]]));
   $('ativos').innerHTML = p.map(([k, t]) => '<button data-k="' + k + '" aria-label="Tirar filtro ' + esc(t) + '">' + esc(t) + '<span>×</span></button>').join('');
@@ -402,31 +446,38 @@ function pilhas() {
 
 /* ============================ VISÃO EXECUTIVA ============================ */
 function render() {
-  mostra = 25; listas(); pilhas();
-  if (visao === 'ind') { execucao(); medicao(); donut(); linhaIdx(); kmSetor(); rankSet(); pontos(); porLinha(); fechamentos(); tabela(); }
-  else { tipos(); heat(); evol(); }
-  $('rodape').textContent = 'Fonte: Grid de Viagens da Brasilsat · ' + (fonte === 'amostra' ? 'amostra real copiada em 17/12/2026 (MUSA 01 a 16/12; Aperam e Cipalam 15 e 16/12, setor atribuído pela linha e pelo veículo)' : 'planilha consolidada pela rotina D-1 · última coleta ' + atualizado) + ' · ' + fmt(V.length) + ' viagens na base.';
-  $('sFonte').className = fonte === 'amostra' ? 'am' : ''; $('sFonte').innerHTML = fonte === 'amostra' ? '<b>Amostra</b> · dados reais do Grid' : '<b>Ao vivo</b> · rotina D-1' + (atualizado ? ' · ' + esc(atualizado) : '');
-  $('sBase').innerHTML = 'Setores: <b>' + esc(SETORES.join(', ')) + '</b>';
+  mostra = 25; barra(); listas(); pilhas();
+  if (visao === 'ind') { herois(); medicao(); pontos(); ranking(); porDia(); tabela(); }
+  else { tipos(); heat(); evol(); linhaIdx(); porLinha(); fechamentos(); }
+  $('rodape').textContent = 'Fonte: Grid de Viagens da Brasilsat · ' + (fonte === 'amostra' ? 'amostra real copiada em 17/12/2026 (MUSA 01 a 16/12; Aperam e Cipalam 15 e 16/12, setor atribuído pela linha e pelo veículo)' : 'planilha consolidada pela rotina D-1 · última coleta ' + atualizado) + ' · ' + fmt(V.length) + ' viagens consideradas' + (CURTAS.length ? ' · ' + fmt(CURTAS.length) + ' com menos de ' + fmt(R.minViagem) + ' min descartadas' : '') + '.';
 }
-function execucao() {
-  const L = filtrar('erro').filter(v => v.prog), nao = L.filter(v => v.nao && v.dia < hoje), real = L.filter(v => v.real), p = L.length ? 100 * real.length / L.length : 0;
-  $('ePc').textContent = L.length ? f1(p) + '%' : '—'; $('eProg').textContent = fmt(L.length); $('eReal').textContent = fmt(real.length); $('eNao').textContent = fmt(nao.length); $('eBar').style.width = p + '%';
-  const dem = filtrar('erro', true).filter(v => !v.oc && !v.prog), oc = filtrar('erro', true).filter(v => v.oc);
-  $('eRod').textContent = 'Fora da programação: ' + fmt(dem.length) + ' viagens avulsas e ' + fmt(oc.length) + ' ociosas (sem horário nem km previsto)';
+const soma = (L, k) => L.reduce((t, v) => t + v[k], 0);
+// resumo de um conjunto: previstas e realizadas; sem programação cadastrada, o realizado é o das avulsas
+function resumo(L) {
+  const P = L.filter(v => v.prog), Pr = P.filter(v => v.real), A = L.filter(v => v.cat === 'Avulsa' && v.real), tem = P.length > 0;
+  return { tem, vp: P.length, vr: tem ? Pr.length : A.length, vn: P.filter(v => v.nao && v.dia < hoje).length, kp: soma(P, 'kp'), kr: tem ? soma(Pr, 'kr') : soma(A, 'kr'), av: A.length };
 }
-function donut() {
-  const L = filtrar('erro').filter(v => v.real), e = L.filter(v => (comFiltroErro() ? errsDe(v).length : v.grave)), p = L.length ? e.length / L.length : 0, r = 48, c = 2 * Math.PI * r;
-  $('donut').innerHTML = '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#CDE9E6" stroke-width="14"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--crit)" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (c * p) + ' ' + c + '" transform="rotate(-90 60 60)"/>' +
-    '<text x="60" y="67" text-anchor="middle" font-size="22" font-weight="800" fill="var(--esc2)">' + (L.length ? f1(100 * p) + '%' : '—') + '</text>';
-  $('dN').textContent = fmt(e.length); $('dTxt').textContent = 'das ' + fmt(L.length) + ' viagens realizadas (' + pct(e.length, L.length) + ')' + (comFiltroErro() ? ' · com o filtro de inconsistência' : ' · críticas e de atenção');
+function herois() {
+  const L = filtrar('dia,st,erro', true), s = resumo(L.filter(v => naPer(v.dia))), ult = DIAS[DIAS.length - 1];
+  const ms = [mesAtual, mesAnt].filter(Boolean).map(m => ({ m, ...resumo(L.filter(v => v.dia.slice(0, 7) === m)) }));
+  const cartao = (id, titulo, a, b, un, nota) => {
+    const n = x => fmt(Math.round(x)), p = s.tem && s[a] ? 100 * s[b] / s[a] : null;
+    $(id).innerHTML = '<h2>' + titulo + '</h2><div class="par"><div><small><i style="background:var(--esc)"></i>' + un[0] + '</small><b>' + (s.tem ? n(s[a]) : '—') + '</b></div><div><small><i style="background:var(--aqua)"></i>' + un[1] + '</small><b>' + n(s[b]) + '</b></div>' +
+      '<div class="pc"><small>' + un[2] + '</small><b>' + (p == null ? '—' : f1(p) + '%') + '</b></div></div><div class="bar"><i style="width:' + Math.min(100, p || 0) + '%"></i></div><div class="nota">' + nota + '</div>' +
+      '<table class="cons"><thead><tr><th>Consolidado do mês</th><th>' + un[3] + '</th><th>' + un[4] + '</th><th>%</th></tr></thead><tbody>' + ms.map(o => '<tr data-m="' + o.m + '" class="' + (F.dia === o.m ? 'on' : '') + '"><td><button>' + maiu(nomeMes(o.m)) + '</button>' + (o.m === hoje.slice(0, 7) ? '<small>até ' + dBr(ult) + '</small>' : '') + '</td><td>' + (o.tem ? n(o[a]) : '—') + '</td><td>' + n(o[b]) + '</td><td><b>' + (o.tem ? pct(o[b], o[a]) : '—') + '</b></td></tr>').join('') + '</tbody></table>';
+    $(id).querySelectorAll('tr[data-m]').forEach(t => t.onclick = () => irPara(t.dataset.m));
+  };
+  const sem0 = 'Sem viagem programada neste filtro: o realizado é o das ' + fmt(s.av) + ' avulsas.', d = Math.round(s.kr - s.kp);
+  cartao('hV', 'Viagens', 'vp', 'vr', ['Previstas', 'Realizadas', 'Execução', 'Previstas', 'Realizadas'], !s.tem ? sem0 : s.vn ? '<button id="eNao">' + fmt(s.vn) + (s.vn > 1 ? ' viagens não realizadas' : ' viagem não realizada') + '</button>' : 'Todas as viagens previstas foram realizadas.');
+  cartao('hK', 'KM', 'kp', 'kr', ['KM previsto', 'KM realizado', 'Realizado / previsto', 'Previsto', 'Realizado'], !s.tem ? sem0 : d ? fmt(Math.abs(d)) + ' km ' + (d < 0 ? 'abaixo' : 'acima') + ' do previsto, só nas viagens programadas' : 'Igual ao previsto');
+  if ($('eNao')) $('eNao').onclick = () => { F.st = 'nao'; F.grupo = ''; F.erro = ''; render(); $('secDet').scrollIntoView({ behavior: 'smooth' }); };
 }
 function linhaIdx() {
-  const svg = $('linha'), W = svg.clientWidth || 400, H = 190, m = { l: 40, r: 16, t: 26, b: 30 };
-  const base = filtrar('dia,erro').filter(v => v.real), porMes = DIAS.length > 45, chave = d => porMes ? d.slice(0, 7) : d;
+  const svg = $('linha'), W = svg.clientWidth || 400, H = 250, m = { l: 40, r: 26, t: 26, b: 30 };
+  const M = F.dia.slice(0, 7), base = filtrar('dia,erro').filter(v => v.real && v.dia.slice(0, 7) === M), porMes = false, chave = d => d;
   const grupos = new Map(); base.forEach(v => { const k = chave(v.dia); const o = grupos.get(k) || { t: 0, e: 0 }; o.t++; if (comFiltroErro() ? errsDe(v).length : v.grave) o.e++; grupos.set(k, o); });
   const ks = [...grupos.keys()].sort(), vs = ks.map(k => 100 * grupos.get(k).e / grupos.get(k).t);
-  $('lnSub').textContent = porMes ? 'por mês' : 'por dia · clique no ponto';
+  $('lnSub').textContent = nomeMes(M) + ' · clique no ponto';
   if (!ks.length) { svg.innerHTML = ''; return; }
   const mx = Math.max(1, ...vs) * 1.2, x = i => m.l + (W - m.l - m.r) * (ks.length === 1 ? .5 : i / (ks.length - 1)), y = n => H - m.b - (H - m.t - m.b) * n / mx;
   const passo = [.5, 1, 2, 5, 10, 20, 25, 50].find(p => mx / p <= 5) || 50;
@@ -439,56 +490,58 @@ function linhaIdx() {
     if (i % cada === 0 || ult || on) s += (ult || on ? '<rect x="' + (x(i) - 22) + '" y="' + (y(vs[i]) - 25) + '" width="44" height="18" rx="4" fill="var(--esc)"/><text x="' + x(i) + '" y="' + (y(vs[i]) - 12) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' : '<text x="' + x(i) + '" y="' + (y(vs[i]) - 10) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--esc2)">') + f1(vs[i]) + '%</text>' +
       '<text x="' + x(i) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="#4A5F5B">' + (porMes ? MESES[+k.slice(5) - 1] + '/' + k.slice(2, 4) : dBr(k)) + '</text>'; });
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = s;
-  svg.querySelectorAll('g[data-k]').forEach(g => g.onclick = () => { F.dia = F.dia === g.dataset.k ? '' : g.dataset.k; render(); });
+  svg.querySelectorAll('g[data-k]').forEach(g => g.onclick = () => { irPara(F.dia === g.dataset.k ? M : g.dataset.k); });
 }
-function kmSetor() {
-  const svg = $('kmSvg'), W = svg.clientWidth || 500, H = 250, m = { l: 62, r: 10, t: 22, b: 34 };
-  const L = filtrar('set,erro', true), set = F.set ? [F.set] : SETORES.filter(s => L.some(v => v.setor === s));
-  const d = set.map(s => { const X = L.filter(v => v.setor === s); return { s, prev: X.filter(v => v.prog).reduce((t, v) => t + v.kp, 0), real: X.filter(v => v.prog && v.real).reduce((t, v) => t + v.kr, 0), tot: X.filter(v => v.real).reduce((t, v) => t + v.kr, 0) }; });
-  const tp = d.reduce((t, o) => t + o.prev, 0), tr = d.reduce((t, o) => t + o.real, 0);
-  $('kmSub').textContent = tp ? 'realizado ' + pct(tr, tp) + ' do previsto' : '';
-  if (!d.length) { svg.innerHTML = ''; return; }
-  const mx = Math.max(1, ...d.map(o => Math.max(o.prev, o.real, o.tot))) * 1.15, y = n => H - m.b - (H - m.t - m.b) * n / mx, gw = (W - m.l - m.r) / d.length, bw = Math.min(56, gw / 4);
-  const passo = [10, 50, 100, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000].find(p => mx / p <= 5) || 500000;
-  let s = ''; for (let g = 0; g <= mx; g += passo) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#E6EEEC"/><text x="' + (m.l - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="11" fill="#7A8C88">' + fmt(g) + '</text>';
-  d.forEach((o, i) => { const cx = m.l + gw * i + gw / 2; [['prev', 'var(--esc)', 'KM previsto'], ['real', 'var(--aqua)', 'KM realizado'], ['tot', '#B9C9C6', 'KM total rodado']].forEach(([k, c, n], j) => {
-    const x0 = cx + (j - 1.5) * bw + 2, h = H - m.b - y(o[k]);
-    s += '<rect x="' + x0 + '" y="' + y(o[k]) + '" width="' + (bw - 4) + '" height="' + Math.max(0, h) + '" rx="3" fill="' + c + '"><title>' + esc(o.s) + ' · ' + n + ': ' + fmt(Math.round(o[k])) + ' km</title></rect>' +
-      '<text x="' + (x0 + (bw - 4) / 2) + '" y="' + (y(o[k]) - 5) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#10231F">' + (o[k] >= 1000 ? f1(o[k] / 1000) + ' mil' : fmt(Math.round(o[k]))) + '</text>'; });
-    s += '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#10231F">' + esc(o.s) + '</text>'; });
+function porDia() {
+  const svg = $('kmSvg'), W = svg.clientWidth || 600, H = 270, m = { l: 50, r: 6, t: 22, b: 40 }, M = F.dia.slice(0, 7), nD = new Date(+M.slice(0, 4), +M.slice(5), 0).getDate(), km = medida === 'km';
+  const por = new Map(); for (let i = 1; i <= nD; i++) por.set(M + '-' + String(i).padStart(2, '0'), { prev: 0, real: 0, av: 0 });
+  filtrar('dia,st,erro', true).forEach(v => { const o = por.get(v.dia); if (!o || v.oc) return; if (v.prog) { o.prev += km ? v.kp : 1; if (v.real) o.real += km ? v.kr : 1; } else if (v.real) o.av += km ? v.kr : 1; });
+  const d = [...por], tem = d.some(x => x[1].prev), S = tem ? [['prev', 'var(--esc)', 'Previsto'], ['real', 'var(--aqua)', 'Realizado']] : [['av', 'var(--aqua)', 'Realizado em viagens avulsas (sem programação)']], un = km ? ' km' : ' viagens';
+  $('tKm').textContent = (tem ? (km ? 'KM previsto × realizado' : 'Viagens previstas × realizadas') : (km ? 'KM realizado' : 'Viagens realizadas')) + ' por dia · ' + nomeMes(M);
+  $('kmLeg').innerHTML = S.map(x => '<span><i style="background:' + x[1] + '"></i>' + x[2] + '</span>').join('') + '<span>Clique no dia para filtrar</span>';
+  const mx = Math.max(1, ...d.map(x => Math.max(...S.map(s => x[1][s[0]])))) * 1.08, y = n => H - m.b - (H - m.t - m.b) * n / mx, gw = (W - m.l - m.r) / nD, bw = Math.min(16, gw * .8 / S.length);
+  const passo = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find(p => mx / p <= 5) || 50000, cada = gw < 17 ? (gw < 10 ? 5 : 2) : 1;
+  let s = ''; for (let g = 0; g <= mx; g += passo) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#E6EEEC"/><text x="' + (m.l - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="11" fill="#4A5F5B">' + fmt(g) + '</text>';
+  d.forEach(([k, o], i) => { const x0 = m.l + gw * i, on = F.dia === k, ap = ehDia() && !on ? .35 : 1, tx = on ? 'var(--esc2)' : '#4A5F5B', tem1 = DIAS.includes(k);
+    s += '<g ' + (tem1 ? 'data-k="' + k + '" style="cursor:pointer"' : '') + '><rect x="' + x0 + '" y="' + (m.t - 8) + '" width="' + gw + '" height="' + (H - m.t + 4) + '" rx="4" fill="' + (on ? '#E3F6F4' : 'transparent') + '"/>' +
+      S.map(([c, cor], j) => '<rect x="' + (x0 + gw / 2 + (j - S.length / 2) * bw + .5) + '" y="' + y(o[c]) + '" width="' + Math.max(1, bw - 1) + '" height="' + Math.max(0, H - m.b - y(o[c])) + '" rx="2" fill="' + cor + '" opacity="' + ap + '"/>').join('') +
+      (i % cada === 0 || on ? '<text x="' + (x0 + gw / 2) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11" font-weight="' + (on ? 800 : 500) + '" fill="' + tx + '">' + (i + 1) + '</text><text x="' + (x0 + gw / 2) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="9.5" fill="' + tx + '">' + sem(k).charAt(0).toUpperCase() + '</text>' : '') +
+      '<title>' + sem(k) + ' ' + dBr(k) + (tem1 ? S.map(([c, , n]) => '\n' + n + ': ' + fmt(Math.round(o[c])) + un).join('') : ' · sem dados') + '</title></g>'; });
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = s;
+  svg.querySelectorAll('g[data-k]').forEach(g => g.onclick = () => irPara(F.dia === g.dataset.k ? M : g.dataset.k));
 }
-function rankSet() {
-  const L = filtrar('set,erro').filter(v => v.real);
-  const d = SETORES.map(s => { const X = L.filter(v => v.setor === s), e = X.filter(v => comFiltroErro() ? errsDe(v).length : v.grave).length; return { s, n: X.length, e, i: X.length ? 100 * e / X.length : null }; }).sort((a, b) => (b.i ?? -1) - (a.i ?? -1));
-  const cor = i => i == null ? '#EEF3F2;color:#7A8C88' : i >= 5 ? '#FDE3E5;color:#B4202C' : i >= 2 ? '#FFF1D6;color:#9A5B00' : '#DDF5EA;color:#0B7A53';
-  $('rkSet').innerHTML = d.map((o, i) => '<tr data-s="' + esc(o.s) + '" class="' + (F.set === o.s ? 'on' : '') + '"><td>' + (i + 1) + '</td><td><b>' + esc(o.s) + '</b></td><td style="text-align:right">' + fmt(o.n) + '</td><td style="text-align:right">' + fmt(o.e) + '</td><td style="text-align:right"><span class="pill" style="background:' + cor(o.i) + '">' + (o.i == null ? 'sem dados' : f1(o.i) + '%') + '</span></td></tr>').join('');
-  $('rkSet').querySelectorAll('tr').forEach(tr => tr.onclick = () => { F.set = F.set === tr.dataset.s ? '' : tr.dataset.s; render(); });
+function ranking() {
+  const um = !!F.set, X = filtrar(um ? 'lin,erro,st' : 'erro,st', true).filter(v => !v.oc), g = new Map(), err = v => v.real && (comFiltroErro() ? errsDe(v).length : v.grave);
+  if (!um) SETORES.forEach(s => g.set(s, { k: s, nome: s, L: [] }));
+  X.forEach(v => { const k = um ? v.cod : v.setor; (g.get(k) || g.set(k, { k, nome: v.cod + ' – ' + cap(v.linha), L: [] }).get(k)).L.push(v); });
+  let d = [...g.values()].map(o => { const r = resumo(o.L), n = o.L.filter(v => v.real).length, e = o.L.filter(err).length; return { ...o, r, n, e, i: n ? 100 * e / n : null }; });
+  d = um ? d.filter(o => o.e).sort((a, b) => b.e - a.e || b.i - a.i).slice(0, 6) : d;
+  const cor = i => i == null ? '#EEF3F2;color:#4A5F5B' : i >= 5 ? '#FDE3E5;color:#B4202C' : i >= 2 ? '#FFF1D6;color:#8A5000' : '#DDF5EA;color:#0B7A53', pill = i => '<span class="pill" style="background:' + cor(i) + '">' + (i == null ? 'sem dados' : f1(i) + '%') + '</span>';
+  $('tRk').textContent = um ? 'Linhas com mais inconsistências' : 'Comparativo por setor';
+  $('rkH').innerHTML = um ? '<tr><th>Linha</th><th>Viagens</th><th>Com inconsist.</th><th>Índice</th></tr>' : '<tr><th>Setor</th><th>Viagens prev. / real.</th><th>KM real. / prev.</th><th>Inconsist.</th></tr>';
+  $('rkSet').innerHTML = d.map(o => '<tr data-s="' + esc(o.k) + '" class="' + (um && F.lin === o.k ? 'on' : '') + '"><td><b>' + esc(o.nome) + '</b></td>' + (um ? '<td>' + fmt(o.n) + '</td><td>' + fmt(o.e) + '</td>' : '<td>' + (o.r.tem ? fmt(o.r.vp) + ' / ' + fmt(o.r.vr) : '— / ' + fmt(o.r.vr)) + '</td><td>' + (o.r.tem ? pct(o.r.kr, o.r.kp) : '—') + '</td>') + '<td>' + pill(o.i) + '</td></tr>').join('') || '<tr><td colspan="4" class="vazio">Nenhuma inconsistência crítica ou de atenção neste período.</td></tr>';
+  $('rkN').textContent = 'Índice = viagens de linha com inconsistência crítica ou de atenção ÷ viagens de linha realizadas. Clique para filtrar.' + (!um && d.some(o => !o.r.tem && o.n) ? ' Setor com — não tem viagem programada no período.' : '');
+  $('rkSet').querySelectorAll('tr[data-s]').forEach(tr => tr.onclick = () => { if (um) F.lin = F.lin === tr.dataset.s ? '' : tr.dataset.s; else F.set = tr.dataset.s; render(); });
 }
 function pontos() {
-  const L = filtrar('erro');
-  $('pontos').innerHTML = PONTOS.map(([n, ts, c, ic]) => { const X = L.filter(v => v.err.some(e => ts.includes(e.t) && (!F.grav.size || F.grav.has(e.g)))), grav = X.filter(v => v.err.some(e => ts.includes(e.t) && e.g !== 'info')).length;
-    return '<button data-p="' + esc(n) + '" class="' + (F.grupo === n ? 'on' : '') + '" style="--c:' + c + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span><span><b>' + n + '</b><small>' + (grav === X.length ? 'viagens' : fmt(grav) + ' críticas ou de atenção') + '</small></span><span class="q">' + fmt(X.length) + '</span></button>'; }).join('');
-  $('pontos').querySelectorAll('button').forEach(b => b.onclick = () => { F.grupo = F.grupo === b.dataset.p ? '' : b.dataset.p; F.erro = ''; render(); if (F.grupo) $('secDet').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const L = filtrar('erro,st'), e = L.filter(v => v.grave).length;
+  $('paSub').textContent = e ? fmt(e) + ' de ' + fmt(L.length) + ' viagens de linha (' + pct(e, L.length) + ') com problema' : '';
+  const P = PONTOS.filter(p => p[1].some(ativo)).map(([n, ts, c, ic]) => { const X = L.filter(v => v.err.some(x => ts.includes(x.t))); return { n, c, ic, q: X.length, g: X.filter(v => v.err.some(x => ts.includes(x.t) && x.g !== 'info')).length }; })
+    .filter(o => o.q || F.grupo === o.n).sort((a, b) => b.g - a.g || b.q - a.q);
+  $('pontos').innerHTML = P.map(o => '<button data-p="' + esc(o.n) + '" class="' + (F.grupo === o.n ? 'on' : '') + '" aria-pressed="' + (F.grupo === o.n) + '" style="--c:' + (o.g ? o.c : 'var(--ink3)') + '"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + o.ic + '</svg></span><span><b>' + o.n + '</b><small>' + (!o.g ? 'só informativo' : o.g < o.q ? 'mais ' + fmt(o.q - o.g) + ' informativas ou justificadas' : '') + '</small></span><span class="q">' + fmt(o.g || o.q) + '</span></button>').join('') || '<div class="vazio">Nenhum problema neste período.</div>';
+  $('pontos').querySelectorAll('button').forEach(b => b.onclick = () => { F.grupo = F.grupo === b.dataset.p ? '' : b.dataset.p; F.erro = ''; F.st = ''; render(); if (F.grupo) $('secDet').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 }
 
 function medicao() {
-  const L = filtrar('erro', true), P = L.filter(v => v.prog), Pr = P.filter(v => v.real), A = L.filter(v => v.cat === 'Avulsa' && v.real), O = L.filter(v => v.oc);
-  const kp = P.reduce((t, v) => t + v.kp, 0), kr = Pr.reduce((t, v) => t + v.kr, 0), kt = L.filter(v => v.real).reduce((t, v) => t + v.kr, 0), ka = A.reduce((t, v) => t + v.kr, 0), ko = O.reduce((t, v) => t + v.kr, 0);
-  $('mVp').textContent = fmt(P.length); $('mVps').textContent = fmt(Pr.length) + ' realizadas · ' + pct(Pr.length, P.length);
-  $('mVa').textContent = fmt(A.length); $('mVas').textContent = 'sem horário nem km previsto · ' + fmt(Math.round(ka)) + ' km';
-  $('mKp').textContent = fmt(Math.round(kp)); $('mKps').textContent = 'soma das viagens previstas';
-  $('mKr').textContent = fmt(Math.round(kr)); $('mKrs').textContent = pct(kr, kp) + ' do previsto';
-  $('mKt').textContent = fmt(Math.round(kt)); $('mKts').textContent = fmt(Math.round(ka)) + ' avulsas · ' + fmt(Math.round(ko)) + ' ociosas';
-  // projeção: média por dia do mês do último dia do período × dias do mês (só os dias que já têm dados)
-  const dias = [...new Set(L.map(v => v.dia))].sort(), ult = dias[dias.length - 1];
-  if (!ult) { $('mPj').textContent = '—'; $('mPjs').textContent = ''; return; }
-  const mes = ult.slice(0, 7), dm = dias.filter(d => d.slice(0, 7) === mes), M = L.filter(v => v.dia.slice(0, 7) === mes), nDias = new Date(+mes.slice(0, 4), +mes.slice(5), 0).getDate();
-  // cada setor projeta pela própria média (setores podem ter quantidades diferentes de dias na base)
-  let kmP = 0, vgP = 0; [...new Set(M.map(v => v.setor))].forEach(st => { const X = M.filter(v => v.setor === st), nd = new Set(X.map(v => v.dia)).size;
-    kmP += X.filter(v => v.real).reduce((t, v) => t + v.kr, 0) * nDias / nd; vgP += X.filter(v => !v.oc && v.real).length * nDias / nd; });
-  $('mPjT').textContent = 'Projeção de ' + ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+mes.slice(5) - 1];
-  $('mPj').textContent = fmt(Math.round(kmP)) + ' km'; $('mPjs').textContent = '≈ ' + fmt(Math.round(vgP)) + ' viagens de linha · média diária de cada setor × ' + nDias + ' dias';
+  const T = filtrar('dia,st,erro', true), L = T.filter(v => naPer(v.dia) && v.real), A = L.filter(v => v.cat === 'Avulsa'), O = L.filter(v => v.oc), n = x => fmt(Math.round(x));
+  $('mVa').textContent = fmt(A.length); $('mVas').textContent = n(soma(A, 'kr')) + ' km · sem programação cadastrada';
+  $('mOc').textContent = fmt(O.length); $('mOcs').textContent = n(soma(O, 'kr')) + ' km · deslocamentos sem linha';
+  $('mKt').textContent = n(soma(L, 'kr')) + ' km'; $('mKts').textContent = 'programadas + avulsas + ociosas';
+  // projeção: sempre sobre o mês inteiro, mesmo com um dia escolhido; divide pelos dias corridos já coletados (setor que não roda domingo não infla)
+  const mes = F.dia.slice(0, 7), D = diasMes(), M = T.filter(v => v.real && v.dia.slice(0, 7) === mes), nDias = new Date(+mes.slice(0, 4), +mes.slice(5), 0).getDate(), cor = D.length ? +D[D.length - 1].slice(8) - +D[0].slice(8) + 1 : 0, fim = mes < hoje.slice(0, 7);
+  const km = soma(M, 'kr'), vg = M.filter(v => !v.oc).length, f = fim || !cor ? 1 : nDias / cor;
+  $('mPjT').textContent = fim ? 'KM total de ' + nomeMes(mes) : 'Projeção de KM para ' + MESN[+mes.slice(5) - 1];
+  $('mPj').textContent = n(km * f) + ' km'; $('mPjs').textContent = fim ? fmt(vg) + ' viagens de linha no mês' : '≈ ' + n(vg * f) + ' viagens de linha · média de ' + cor + ' dias × ' + nDias;
 }
 let plTodas = false;
 function porLinha() {
@@ -534,39 +587,39 @@ function tipos() {
   const L = filtrar('erro'), cont = new Map(), porDia = new Map(), gr = new Map(), diasV = DIAS.filter(naPer);
   L.forEach(v => v.err.forEach(e => { if (F.grav.size && !F.grav.has(e.g)) return; cont.set(e.t, (cont.get(e.t) || 0) + 1);
     const m = porDia.get(e.t) || porDia.set(e.t, new Map()).get(e.t); m.set(v.dia, (m.get(v.dia) || 0) + 1); const g = gr.get(e.t) || gr.set(e.t, {}).get(e.t); g[e.g] = (g[e.g] || 0) + 1; }));
-  const ord = TIPOS.slice().sort((a, b) => (PESO[b[2]] - PESO[a[2]]) || ((cont.get(b[0]) || 0) - (cont.get(a[0]) || 0)));
+  const ord = TIPOS.filter(t => ativo(t[0])).sort((a, b) => (PESO[b[2]] - PESO[a[2]]) || ((cont.get(b[0]) || 0) - (cont.get(a[0]) || 0)));
   $('tipos').innerHTML = ord.map(([id, nome, g, d]) => { const n = cont.get(id) || 0, pd = porDia.get(id) || new Map(), mx = Math.max(1, ...pd.values()), gg = gr.get(id) || {};
     const sub = Object.keys(gg).length > 1 ? Object.entries(gg).sort((a, b) => PESO[b[0]] - PESO[a[0]]).map(([k, q]) => fmt(q) + ' ' + NOMEG[k].toLowerCase()).join(' · ') : NOMEG[g];
     return '<button class="tp' + (F.erro === id ? ' on' : '') + (n ? '' : ' zero') + '" data-t="' + id + '" style="--c:' + COR[g] + '" title="' + esc(txt(d)) + '"><h3>' + esc(nome) + '</h3><span class="n">' + fmt(n) + '</span><span class="sp" aria-hidden="true">' +
-      diasV.map(dd => '<i style="height:' + (100 * (pd.get(dd) || 0) / mx) + '%"></i>').join('') + '</span><span class="d">' + esc(sub) + '</span></button>'; }).join('');
+      (diasV.length < 2 ? [] : diasV).map(dd => '<i style="height:' + (100 * (pd.get(dd) || 0) / mx) + '%"></i>').join('') + '</span><span class="d">' + esc(sub) + '</span></button>'; }).join('');
   $('tipos').querySelectorAll('.tp').forEach(b => b.onclick = () => { F.erro = F.erro === b.dataset.t ? '' : b.dataset.t; F.grupo = ''; render(); });
 }
 function heat() {
-  const L = filtrar('dia,erro'), m = new Map(); let mx = 1;
+  const D = diasMes(), M = F.dia.slice(0, 7), L = filtrar('dia,erro').filter(v => v.dia.slice(0, 7) === M), m = new Map(); let mx = 1;
   L.forEach(v => errsDe(v).forEach(e => { const k = e.t + '|' + v.dia; m.set(k, (m.get(k) || 0) + 1); })); m.forEach(x => mx = Math.max(mx, x));
-  const ts = TIPOS.filter(t => DIAS.some(d => m.get(t[0] + '|' + d))), cor = (g, x) => { const a = .15 + .85 * Math.sqrt(x / mx); return g === 'crit' ? 'rgba(224,48,62,' + a + ')' : g === 'aten' ? 'rgba(229,138,0,' + a + ')' : 'rgba(47,111,219,' + a + ')'; };
-  let h = '<div class="r"><span></span>' + DIAS.map(d => '<button class="h' + (F.dia === d ? ' on' : '') + '" data-d="' + d + '" title="' + sem(d) + ' ' + dBr(d) + '">' + d.slice(8) + '<br>' + sem(d).slice(0, 1) + '</button>').join('') + '</div>';
-  h += ts.map(([id, nome, g]) => '<div class="r"><span class="l" title="' + esc(nome) + '">' + esc(nome) + '</span>' + DIAS.map(d => { const x = m.get(id + '|' + d) || 0;
+  const ts = TIPOS.filter(t => D.some(d => m.get(t[0] + '|' + d))), cor = (g, x) => { const a = .15 + .85 * Math.sqrt(x / mx); return g === 'crit' ? 'rgba(224,48,62,' + a + ')' : g === 'aten' ? 'rgba(229,138,0,' + a + ')' : 'rgba(47,111,219,' + a + ')'; };
+  let h = '<div class="r"><span></span>' + D.map(d => '<button class="h' + (F.dia === d ? ' on' : '') + '" data-d="' + d + '" title="' + sem(d) + ' ' + dBr(d) + '">' + d.slice(8) + '<br>' + sem(d).slice(0, 1) + '</button>').join('') + '</div>';
+  h += ts.map(([id, nome, g]) => '<div class="r"><span class="l" title="' + esc(nome) + '">' + esc(nome) + '</span>' + D.map(d => { const x = m.get(id + '|' + d) || 0;
     return '<button data-t="' + id + '" data-d="' + d + '" class="' + (F.erro === id && F.dia === d ? 'on' : '') + '" style="background:' + (x ? cor(g, x) : '#EEF3F2') + '" title="' + esc(nome) + ' · ' + sem(d) + ' ' + dBr(d) + ': ' + fmt(x) + '">' + (x || '') + '</button>'; }).join('') + '</div>').join('');
-  $('hm').style.gridTemplateColumns = 'minmax(110px,170px) repeat(' + DIAS.length + ',minmax(22px,1fr))';
+  $('hm').style.gridTemplateColumns = 'minmax(100px,150px) repeat(' + D.length + ',minmax(17px,1fr))';
   $('hm').innerHTML = ts.length ? h : '<div class="vazio">Nenhuma inconsistência com esses filtros.</div>';
-  $('hm').querySelectorAll('button').forEach(b => b.onclick = () => { const d = b.dataset.d, t = b.dataset.t; if (t) { const on = F.erro === t && F.dia === d; F.erro = on ? '' : t; F.dia = on ? '' : d; F.grupo = ''; } else F.dia = F.dia === d ? '' : d; render(); });
+  $('hm').querySelectorAll('button').forEach(b => b.onclick = () => { const d = b.dataset.d, t = b.dataset.t; if (t) { const on = F.erro === t && F.dia === d; F.erro = on ? '' : t; F.dia = on ? M : d; F.grupo = ''; } else F.dia = F.dia === d ? M : d; render(); });
 }
 function evol() {
-  const L = filtrar('dia'), por = new Map(DIAS.map(d => [d, { ok: 0, info: 0, aten: 0, crit: 0 }]));
+  const D = diasMes(), M = F.dia.slice(0, 7), L = filtrar('dia').filter(v => v.dia.slice(0, 7) === M), por = new Map(D.map(d => [d, { ok: 0, info: 0, aten: 0, crit: 0 }]));
   L.forEach(v => { const g = errsDe(v).reduce((m, x) => PESO[x.g] > PESO[m] ? x.g : m, ''); por.get(v.dia)[g || 'ok']++; });
   const mx = Math.max(1, ...[...por.values()].map(o => o.ok + o.info + o.aten + o.crit));
-  $('ev').innerHTML = DIAS.map(d => { const o = por.get(d), t = o.ok + o.info + o.aten + o.crit, pc = x => 100 * x / mx + '%';
+  $('ev').innerHTML = D.map(d => { const o = por.get(d), t = o.ok + o.info + o.aten + o.crit, pc = x => 100 * x / mx + '%';
     return '<button data-d="' + d + '" class="' + (F.dia === d ? 'on' : '') + '" title="' + sem(d) + ' ' + dBr(d) + ': ' + fmt(t) + ' viagens · ' + fmt(o.crit) + ' críticas · ' + fmt(o.aten) + ' atenção · ' + fmt(o.info) + ' informativas">' +
-      '<i style="height:' + pc(o.ok) + ';background:var(--teal)"></i><i style="height:' + pc(o.info) + ';background:var(--info)"></i><i style="height:' + pc(o.aten) + ';background:var(--aten)"></i><i style="height:' + pc(o.crit) + ';background:var(--crit)"></i><b style="bottom:calc(' + pc(t) + ' + 2px)">' + (DIAS.length <= 20 ? fmt(t) : '') + '</b></button>'; }).join('');
-  const cada = Math.max(1, Math.ceil(DIAS.length / 16)); $('evx').innerHTML = DIAS.map((d, i) => '<span>' + (i % cada ? '' : d.slice(8) + '<br>' + sem(d)) + '</span>').join('');
-  $('ev').querySelectorAll('button').forEach(b => b.onclick = () => { F.dia = F.dia === b.dataset.d ? '' : b.dataset.d; render(); });
+      '<i style="height:' + pc(o.ok) + ';background:var(--teal)"></i><i style="height:' + pc(o.info) + ';background:var(--info)"></i><i style="height:' + pc(o.aten) + ';background:var(--aten)"></i><i style="height:' + pc(o.crit) + ';background:var(--crit)"></i><b style="bottom:calc(' + pc(t) + ' + 2px)">' + (D.length <= 20 ? fmt(t) : '') + '</b></button>'; }).join('');
+  const cada = Math.max(1, Math.ceil(D.length / 16)); $('evx').innerHTML = D.map((d, i) => '<span>' + (i % cada ? '' : d.slice(8) + '<br>' + sem(d)) + '</span>').join('');
+  $('ev').querySelectorAll('button').forEach(b => b.onclick = () => { F.dia = F.dia === b.dataset.d ? M : b.dataset.d; render(); });
 }
 function regras() {
   const campos = { kmdiv: [['tolKm', 'tolerância %']], branco: [['brancoSeg', 'segundos']], ociosakm: [['ociosaMax', 'km']], kmatip: [['atipicoX', '× mediana'], ['atipicoMin', 'km a mais']], duracao: [['durX', '× prevista'], ['durMin', 'min a mais']], vel: [['velMax', 'km/h']], sobrep: [['sobrepMin', 'min de folga']] };
-  $('regras').innerHTML = TIPOS.map(([id, nome, g, d]) => '<div class="rg" style="--c:' + COR[g] + '"><b>' + esc(nome) + '</b> · ' + NOMEG[g] + '<br><span data-d="' + id + '">' + esc(txt(d)) + '</span>' +
+  $('regras').innerHTML = '<div class="rg" style="--c:var(--esc)"><b>Viagens curtas descartadas</b><br>Viagem realizada com menos tempo que isso entre início e fim não entra em nenhum número do painel. Use 0 para não descartar.<div style="margin-top:6px"><label>minutos<input type="number" step="any" min="0" id="r_minViagem" value="' + R.minViagem + '"></label></div></div>' + TIPOS.map(([id, nome, g, d]) => '<div class="rg" style="--c:' + COR[g] + '"><b>' + esc(nome) + '</b> · ' + NOMEG[g] + '<br><span data-d="' + id + '">' + esc(txt(d)) + '</span>' +
     ((campos[id] || []).length ? '<div style="margin-top:6px">' + campos[id].map(([k, r]) => '<label>' + r + '<input type="number" step="any" min="0" id="r_' + k + '" value="' + R[k] + '"></label>').join(' ') + '</div>' : '') + '</div>').join('');
-  $('regras').querySelectorAll('input').forEach(i => i.onchange = () => { const x = Number(i.value); if (!isNaN(x) && x >= 0) { R[i.id.slice(2)] = x; avaliar(); render(); $('regras').querySelectorAll('[data-d]').forEach(s => s.textContent = txt(tipoDe(s.dataset.d)[3])); } });
+  $('regras').querySelectorAll('input').forEach(i => i.onchange = () => { const x = Number(i.value); if (!isNaN(x) && x >= 0) { R[i.id.slice(2)] = x; recalcular(); render(); $('regras').querySelectorAll('[data-d]').forEach(s => s.textContent = txt(tipoDe(s.dataset.d)[3])); } });
 }
 function abrir(id) {
   const v = V[id]; selViagem = id; const g = $('gav');
@@ -580,20 +633,19 @@ function abrir(id) {
 function fechar() { const g = $('gav'); g.classList.remove('on'); g.setAttribute('aria-hidden', 'true'); selViagem = null; }
 
 /* ============================ EVENTOS ============================ */
-document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { visao = b.dataset.v; document.querySelectorAll('.abas button').forEach(x => x.classList.toggle('on', x === b)); $('vInd').hidden = visao !== 'ind'; $('vConf').hidden = visao !== 'conf';
-  $('titulo').textContent = visao === 'ind' ? 'Indicadores de qualidade da medição' : 'Conferência de viagens'; render(); });
-$('fDia').onchange = () => { F.dia = $('fDia').value; render(); }; $('fSet').onchange = () => { F.set = $('fSet').value; F.lin = ''; render(); }; $('fLin').onchange = () => { F.lin = $('fLin').value; render(); };
-$('fSt').onchange = () => { F.st = $('fSt').value; render(); }; $('fTipo').onchange = () => { F.tipo = $('fTipo').value; render(); };
+document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { visao = b.dataset.v; document.querySelectorAll('.abas button').forEach(x => x.classList.toggle('on', x === b)); $('vInd').hidden = visao !== 'ind'; $('vConf').hidden = visao !== 'conf'; render(); });
+$('bCal').onclick = () => { if (!$('pop').hidden) return fecharCal(); if (!DIAS.length) return; calMes = F.dia.slice(0, 7); $('pop').hidden = false; $('bCal').setAttribute('aria-expanded', 'true'); calendario(true); };
+document.addEventListener('pointerdown', e => { if (!$('pop').hidden && !$('pop').contains(e.target) && !$('bCal').contains(e.target)) { $('pop').hidden = true; $('bCal').setAttribute('aria-expanded', 'false'); } });
+$('bMA').onclick = () => { if (mesAtual) irPara(mesAtual); }; $('bMP').onclick = () => irPara(mesAnt);
+$('dAnt').onclick = () => { const d = vizinhos()[0]; if (d) irPara(d); }; $('dPro').onclick = () => { const d = vizinhos()[1]; if (d) irPara(d); };
+document.querySelectorAll('.alt button').forEach(b => b.onclick = () => { medida = b.dataset.g; document.querySelectorAll('.alt button').forEach(x => x.classList.toggle('on', x === b)); porDia(); });
 $('fGrav').querySelectorAll('button').forEach(b => b.onclick = () => { const g = b.dataset.g; F.grav.has(g) ? F.grav.delete(g) : F.grav.add(g); render(); });
-$('bLimpa').onclick = () => { Object.assign(F, { dia: '', set: '', lin: '', st: '', tipo: 'linha', vei: '', mot: '', erro: '', grupo: '' }); F.grav.clear(); $('busca').value = ''; render(); };
-$('eNao').onclick = () => { F.st = 'nao'; F.grupo = ''; render(); $('secDet').scrollIntoView({ behavior: 'smooth' }); };
-$('donBtn').onclick = () => { F.st = 'err'; render(); $('secDet').scrollIntoView({ behavior: 'smooth' }); };
 let tBusca; $('busca').oninput = () => { clearTimeout(tBusca); tBusca = setTimeout(() => { mostra = 25; tabela(); }, 200); };
 $('bPl').onclick = () => { plTodas = !plTodas; porLinha(); };
 $('bMais').onclick = () => { mostra += 50; tabela(); };
 document.querySelectorAll('.tb th[data-k]').forEach(th => th.onclick = () => { ordem = { k: th.dataset.k, up: ordem.k === th.dataset.k ? !ordem.up : false }; tabela(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
-const rsz = new ResizeObserver(() => { if (V.length && visao === 'ind') { linhaIdx(); kmSetor(); } }); rsz.observe($('linha')); rsz.observe($('kmSvg'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { fecharCal(); fechar(); } });
+const rsz = new ResizeObserver(() => { if (V.length) visao === 'ind' ? porDia() : linhaIdx(); }); rsz.observe($('linha')); rsz.observe($('kmSvg'));
 $('bCopia').onclick = async () => {
   const cab = ['Data', 'Setor', 'Prefixo', 'Placa', 'Motorista', 'Linha', 'Status da viagem', 'Tipo de inconsistência', 'Detalhe', 'KM previsto', 'KM realizado', 'Horário previsto', 'Horário realizado', 'Observação'];
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"', errs = v => comFiltroErro() ? errsDe(v) : v.err.filter(e => e.g !== 'info');
