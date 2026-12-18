@@ -232,9 +232,9 @@ const AMOSTRA = 'dados_amostra.json';
 // o painel abre com o mês atual e o anterior (a planilha guarda todo o histórico); aumente para ver mais meses
 const MESES_PAINEL = 2;
 const inicio = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (MESES_PAINEL - 1)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; };
-const OCIOSA = /OCIOS|DESLOCAMENTO VAZIO|APERTO DE RODAS|INSTALA/i;
+const OCIOSA = /OCIOS|APERTO DE RODAS|INSTALA/i;   // não produtivas. 500 - DESLOCAMENTO VAZIO é avulsa: a Univale recebe por ela
 // minViagem: só é KM zerado a viagem com 0 km e MAIS minutos que isso entre o início e o fim reais (abaixo disso é erro de digitação ou liga/desliga e não conta)
-const R = { minViagem: 5, tolKm: 20, atipicoX: 3, atipicoMin: 15, durX: 2, durMin: 45, velMax: 90 };
+const R = { minViagem: 10, tolKm: 20, atipicoX: 3, atipicoMin: 15, durX: 2, durMin: 45, velMax: 90 };
 const TIPOS = [
   ['naoreal', 'Viagem não realizada', 'crit', 'Viagem programada que terminou o dia sem ser feita (status Programada ou Não realizada).'],
   ['semkm', 'KM zerado', 'crit', () => 'Viagem concluída com 0 km e mais de ' + R.minViagem + ' min entre o início e o fim reais. Viagens mais curtas que isso não contam (motorista digitou errado ou ligou e desligou).'],
@@ -424,7 +424,7 @@ function painel() {
     $(id).innerHTML = '<header><svg class="on" viewBox="0 0 150 50" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="o' + k + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#017B7C"/><stop offset=".6" stop-color="#01BCB7"/><stop offset="1" stop-color="#27EBE3"/></linearGradient></defs><path d="M0 50C60 46 62 4 112 0H150V50Z" fill="url(#o' + k + ')"/><path d="M0 50C60 46 62 4 112 0" fill="none" stroke="#9CF5EF" stroke-width="1"/></svg>' +
       '<svg class="ic" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">' + ICO[k] + '</svg><h2>' + tit + '</h2></header><div class="cx"><div class="tl' + '">' + tl.join('') + '</div>' +
       '<div class="fx2"><div title="' + frase(vp, nm + ' de 1 a ' + ate, na + ' de 1 a ' + ds, un) + '"><span><em>Até agora</em>1 a ' + ate + ' vs. 1 a ' + ds + '</span>' + VAR(vp) + '</div><div title="' + frase(vr, p.aberto ? 'A previsão de ' + MESN[+M.slice(5) - 1] : nm, na + ' inteiro', un) + '"><span><em>' + (p.aberto ? 'Previsão do mês' : 'Mês inteiro') + '</em>vs. ' + MESN[+MA.slice(5) - 1] + ' inteiro</span>' + VAR(vr) + '</div></div>' +
-'<div class="pr">' + (pr.tem ? 'Programadas ' + (p.aberto ? 'até ' + ate : 'no mês') + ': <b>' + n(pr[a]) + '</b> ' + (fem ? 'previstas' : 'km previstos') + ' · <b>' + n(pr[b]) + '</b> ' + (fem ? 'realizadas' : 'km realizados') + ' · <b>' + cump + '</b>' : 'Sem viagem programada neste período: tudo o que rodou é avulso') + '</div>' +
+(k === 'km' ? '' : '<div class="pr">' + (pr.tem ? 'Programadas ' + (p.aberto ? 'até ' + ate : 'no mês') + ': <b>' + n(pr[a]) + '</b> ' + (fem ? 'previstas' : 'km previstos') + ' · <b>' + n(pr[b]) + '</b> ' + (fem ? 'realizadas' : 'km realizados') + ' · <b>' + cump + '</b>' : 'Sem viagem programada neste período: tudo o que rodou é avulso') + '</div>') +
       '<div class="gr"><svg role="img" aria-label="' + tit + ' acumulada por dia"></svg></div><div class="lg"><span><i style="color:#0B8F8A"></i>' + nm + ' (realizado' + (p.aberto ? ', 1 a ' + ate : '') + ')</span>' + (p.aberto ? '<span><i style="color:#14C9C1;border-top-style:dashed"></i>' + nm + ' (previsão, ' + p.ult + ' a ' + p.nD + '/' + M.slice(5) + ')</span>' : '') + (q.tem ? '<span><i style="color:#98A3B3"></i>' + na + ' (realizado)</span>' : '') + '</div></div>';
     GRAF[id] = { p, q, k, un, M };
   });
