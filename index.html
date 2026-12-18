@@ -83,6 +83,7 @@ body.carregando{overflow:hidden}
 .tl .dd{border:1.5px solid #017B7C}.tl .dd span{font-weight:700}
 .fx2{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;border:1px solid #fff;background:linear-gradient(180deg,#F0F9F9,#E3F2F3);box-shadow:0 1px 5px rgba(8,83,83,.14);padding:8px 0}
 .fx2>div{display:flex;align-items:center;justify-content:center;gap:20px;padding:0 12px;font-size:14px;line-height:1.3}.fx2>div+div{border-left:1.5px solid #B9CBD0}
+.fx2 span{color:var(--ink2);font-size:13px}.fx2 em{display:block;font-style:normal;font-weight:700;font-size:15px;color:#1F3B45}
 .fx2 b{font-size:clamp(22px,2.1vw,30px);font-weight:700;line-height:1.2;color:#0B7D72;white-space:nowrap}.fx2 b.ng{color:#B85C00}
 .pr{font-size:14px;text-align:center;color:var(--ink2);line-height:1.4}.pr b{color:var(--ink)}
 .gr{position:relative;flex:1}.gr svg{display:block;width:100%;height:clamp(225px,calc(100vh - 535px),400px)}
@@ -298,6 +299,7 @@ async function carregar() {
     }).filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v.dia));
     FECH = j.fechamentos && j.fechamentos.linhas && j.fechamentos.linhas.length ? j.fechamentos : null;
     SETORES = (j.setores || []).concat([...new Set(TODAS.map(v => v.setor))]).filter((s, i, a) => a.indexOf(s) === i);
+    if (!SETORES.includes(F.set)) { let sv = ''; try { sv = localStorage.getItem('medicao.setor') || ''; } catch (e) {} F.set = SETORES.includes(sv) ? sv : SETORES[0] || ''; }
     fonte = j.fonte === 'amostra' || (!API_URL && !(window.google && google.script)) ? 'amostra' : 'api'; atualizado = j.atualizado || '';
     regras(); recalcular(); periodoInicial(); render(); $('erro').style.display = 'none'; fimSplash();
   } catch (e) {
@@ -350,7 +352,7 @@ function periodoInicial() {
   const ms = [...new Set(DIAS.map(d => d.slice(0, 7)))]; mesAtual = ms.pop() || hoje.slice(0, 7); mesAnt = ms.pop() || ''; F.dia = mesAtual;
 }
 function barra() {
-  $('fSet').innerHTML = '<option value="">Todos</option>' + SETORES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join(''); $('fSet').value = F.set;
+  $('fSet').innerHTML = SETORES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join(''); $('fSet').value = F.set;
   $('ate').textContent = DIAS.length ? 'Dados até ' + dBr(DIAS[DIAS.length - 1]) + ' (D-1)' : 'Sem dados';
   $('subt').textContent = 'Departamento de Medição · ' + maiu(nomeMes(F.dia));
   $('titulo').textContent = visao === 'ind' ? 'Previsibilidade da medição' : 'Conferência de viagens'; $('bVis').textContent = visao === 'ind' ? 'Ver as viagens' : 'Voltar ao painel';
@@ -392,6 +394,7 @@ function previsao(L, M) {
 }
 const ICO = { km: '<path d="M11 3L3 29M29 3l8 26M20 3v5M20 13v6M20 24v5"/>', vg: '<rect x="8" y="3" width="24" height="23" rx="4" fill="currentColor"/><path d="M12 8h16v8H12z" fill="#0A8686" stroke="none"/><path d="M12 26v4M28 26v4M5 10v6M35 10v6"/><circle cx="13" cy="21" r="1" stroke="#0A8686"/><circle cx="27" cy="21" r="1" stroke="#0A8686"/>' };
 let GRAF = {};
+function frase(x, a, b, un) { b = b.toLowerCase(); if (x == null) return 'Sem dados de ' + b + ' para comparar.'; const r = Math.abs(x) < 0.05 ? ' igual a ' : ' ' + f1(Math.abs(x)) + '% ' + (x > 0 ? 'acima de ' : 'abaixo de '); return esc(a + (un === 'km' ? ' em km' : ' em viagens') + ':' + r + b + '.'); }
 function painel() {
   const T = filtrar('dia,st,erro,lin', true), L = T.filter(v => v.real && !v.oc), M = F.dia.slice(0, 7), dt = new Date(+M.slice(0, 4), +M.slice(5) - 2, 1), MA = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
   const p = previsao(L, M), q = previsao(L, MA), nm = maiu(MESN[+M.slice(5) - 1]), na = maiu(MESN[+MA.slice(5) - 1]), ate = String(p.ult).padStart(2, '0') + '/' + M.slice(5), pr = resumo(T.filter(v => naPer(v.dia)));
@@ -404,7 +407,7 @@ function painel() {
     const cump = pr.tem && pr[a] ? f1(100 * pr[b] / pr[a]) + '%' : '—', fem = k === 'vg';
     $(id).innerHTML = '<header><svg class="on" viewBox="0 0 150 50" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="o' + k + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#017B7C"/><stop offset=".6" stop-color="#01BCB7"/><stop offset="1" stop-color="#27EBE3"/></linearGradient></defs><path d="M0 50C60 46 62 4 112 0H150V50Z" fill="url(#o' + k + ')"/><path d="M0 50C60 46 62 4 112 0" fill="none" stroke="#9CF5EF" stroke-width="1"/></svg>' +
       '<svg class="ic" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">' + ICO[k] + '</svg><h2>' + tit + '</h2></header><div class="cx"><div class="tl' + '">' + tl.join('') + '</div>' +
-      '<div class="fx2"><div><span>Realizado<br>vs. 1 a ' + ds + '</span>' + VAR(vp) + '</div><div><span>' + (p.aberto ? 'Previsão' : 'Fechado') + '<br>vs. ' + MESN[+MA.slice(5) - 1] + '</span>' + VAR(vr) + '</div></div>' +
+      '<div class="fx2"><div title="' + frase(vp, nm + ' de 1 a ' + ate, na + ' de 1 a ' + ds, un) + '"><span><em>Até agora</em>1 a ' + ate + ' vs. 1 a ' + ds + '</span>' + VAR(vp) + '</div><div title="' + frase(vr, p.aberto ? 'A previsão de ' + MESN[+M.slice(5) - 1] : nm, na + ' inteiro', un) + '"><span><em>' + (p.aberto ? 'Previsão do mês' : 'Mês inteiro') + '</em>vs. ' + MESN[+MA.slice(5) - 1] + ' inteiro</span>' + VAR(vr) + '</div></div>' +
 '<div class="pr">' + (pr.tem ? 'Programadas ' + (p.aberto ? 'até ' + ate : 'no mês') + ': <b>' + n(pr[a]) + '</b> ' + (fem ? 'previstas' : 'km previstos') + ' · <b>' + n(pr[b]) + '</b> ' + (fem ? 'realizadas' : 'km realizados') + ' · <b>' + cump + '</b>' : 'Sem viagem programada neste período: tudo o que rodou é avulso') + '</div>' +
       '<div class="gr"><svg role="img" aria-label="' + tit + ' acumulada por dia"></svg></div><div class="lg"><span><i style="color:#0B8F8A"></i>' + nm + ' (realizado' + (p.aberto ? ', 1 a ' + ate : '') + ')</span>' + (p.aberto ? '<span><i style="color:#14C9C1;border-top-style:dashed"></i>' + nm + ' (previsão, ' + p.ult + ' a ' + p.nD + '/' + M.slice(5) + ')</span>' : '') + (q.tem ? '<span><i style="color:#98A3B3"></i>' + na + ' (realizado)</span>' : '') + '</div></div>';
     GRAF[id] = { p, q, k, un, M };
@@ -576,7 +579,7 @@ function fechar() { const g = $('gav'); g.classList.remove('on'); g.setAttribute
 /* ============================ EVENTOS ============================ */
 $('bFecha').onclick = () => { limpaDetalhe(); recolher(); marcar(); $('inc').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 $('bVis').onclick = () => { if (!V.length) return; limpaDetalhe(); troca(visao === 'ind' ? 'conf' : 'ind'); };
-$('fSet').onchange = () => { F.set = $('fSet').value; F.lin = ''; render(); };
+$('fSet').onchange = () => { F.set = $('fSet').value; F.lin = ''; try { localStorage.setItem('medicao.setor', F.set); } catch (e) {} render(); };
 document.querySelectorAll('.alt button').forEach(b => b.onclick = () => { medida = b.dataset.g; document.querySelectorAll('.alt button').forEach(x => x.classList.toggle('on', x === b)); porDia(); });
 $('fGrav').querySelectorAll('button').forEach(b => b.onclick = () => { const g = b.dataset.g; F.grav.has(g) ? F.grav.delete(g) : F.grav.add(g); render(); });
 let tBusca; $('busca').oninput = () => { clearTimeout(tBusca); tBusca = setTimeout(() => { mostra = 25; tabela(); }, 200); };
