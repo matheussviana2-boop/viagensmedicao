@@ -53,7 +53,7 @@ body.carregando{overflow:hidden}
   <div class="fs" role="group" aria-label="Filtros">
     <div><label for="fSet">Setor:</label><select id="fSet"></select></div>
   </div>
-  <div class="ate"><span id="ate">Carregando…</span><button id="bVis">Ver as viagens</button></div>
+  <div class="ate"><span id="ate">Carregando…</span></div>
 </div></header>
 <main class="wrap" style="padding-top:6px;padding-bottom:24px">
 <div id="erro" class="card" style="display:none;border-color:var(--crit);margin-bottom:12px"></div>
@@ -274,18 +274,25 @@ let FECH = null, TODAS = [], mesAtual = '', mesAnt = '', medida = 'km', V = [], 
 const F = { dia: '', set: '', lin: '', st: '', tipo: 'linha', vei: '', mot: '', erro: '', grupo: '', grav: new Set() };
 
 /* ============================ CARGA ============================ */
-async function obterJson() {
-  if (window.google && google.script && google.script.run) return new Promise((ok, falha) => google.script.run.withSuccessHandler(s => ok(typeof s === 'string' ? JSON.parse(s) : s)).withFailureHandler(falha).dadosPainel(inicio(), '2099-12-31'));
-  const url = API_URL ? API_URL + '?formato=json&de=' + inicio() + '&ate=2099-12-31' : AMOSTRA, r = await fetch(url);
+// baixa a resposta como texto: JSON puro, ou JSON compactado (gzip em base64) quando o navegador sabe descompactar
+async function baixar() {
+  if (window.google && google.script && google.script.run) return new Promise((ok, falha) => google.script.run.withSuccessHandler(s => ok(typeof s === 'string' ? s : JSON.stringify(s))).withFailureHandler(falha).dadosPainel(inicio(), '2099-12-31'));
+  const z = API_URL && 'DecompressionStream' in window, url = API_URL ? API_URL + '?formato=json&de=' + inicio() + '&ate=2099-12-31' + (z ? '&z=1' : '') : AMOSTRA, r = await fetch(url);
   if (!r.ok) throw new Error('resposta ' + r.status + ' ao buscar ' + (API_URL ? 'o App da Web' : 'a amostra "' + AMOSTRA + '" (a API_URL está vazia neste arquivo)'));
-  const rd = r.body.getReader(), partes = []; let rec = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); rec += value.length; }
-  return JSON.parse(new TextDecoder().decode(await new Blob(partes).arrayBuffer()));
+  return r.text();
 }
+async function lerResposta(t) {
+  t = String(t || '').trim(); if (t.charAt(0) === '{') return JSON.parse(t);
+  const bin = Uint8Array.from(atob(t), c => c.charCodeAt(0)), fluxo = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(fluxo).text());
+}
+// a última resposta fica guardada neste navegador: o painel abre na hora com ela e troca pela nova quando chegar
+const CHAVE_LOCAL = 'medicao.dados';
+function lerLocal() { try { const o = JSON.parse(localStorage.getItem(CHAVE_LOCAL) || 'null'); return o && o.de === inicio() && o.api === API_URL ? o.t : null; } catch (e) { return null; } }
+function guardarLocal(t) { try { if (t.length < 4500000) localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ de: inicio(), api: API_URL, t })); } catch (e) { try { localStorage.removeItem(CHAVE_LOCAL); } catch (x) {} } }
 function fimSplash() { const sp = $('splash'); if (!sp || sp.classList.contains('sai')) return; sp.classList.add('sai'); document.body.classList.remove('carregando'); setTimeout(() => sp.remove(), 350); }
-async function carregar() {
-  try {
-    const j = await obterJson(); hoje = calcHoje(); if (!j.ok) throw new Error(j.erro || 'a API não devolveu dados');
+function aplicar(j) {
+    hoje = calcHoje(); if (!j.ok) throw new Error(j.erro || 'a API não devolveu dados');
     const k = {}; j.campos.forEach((n, i) => k[n] = i); const g = (l, n) => k[n] == null ? '' : l[k[n]];
     TODAS = j.linhas.map((l, i) => {
       const v = { id: i, dia: String(g(l, 'dia')).slice(0, 10), setor: String(g(l, 'setor') || 'Sem setor'), pref: String(g(l, 'veiculo')), placa: String(g(l, 'placa')), etil: String(g(l, 'etilometro')) === '1', mot: String(g(l, 'motorista') || '').trim(),
@@ -301,9 +308,18 @@ async function carregar() {
     SETORES = (j.setores || []).concat([...new Set(TODAS.map(v => v.setor))]).filter((s, i, a) => a.indexOf(s) === i);
     if (!SETORES.includes(F.set)) { let sv = ''; try { sv = localStorage.getItem('medicao.setor') || ''; } catch (e) {} F.set = SETORES.includes(sv) ? sv : SETORES[0] || ''; }
     fonte = j.fonte === 'amostra' || (!API_URL && !(window.google && google.script)) ? 'amostra' : 'api'; atualizado = j.atualizado || '';
-    regras(); recalcular(); periodoInicial(); render(); $('erro').style.display = 'none'; fimSplash();
+    regras(); recalcular(); periodoInicial(); render(); $('erro').style.display = 'none';
+}
+let ultimaResposta = '';
+async function carregar() {
+  if (!ultimaResposta) { const local = lerLocal(); if (local) try { aplicar(await lerResposta(local)); ultimaResposta = local; fimSplash(); } catch (e) {} }
+  try {
+    const t = await baixar();
+    if (t !== ultimaResposta) { aplicar(await lerResposta(t)); ultimaResposta = t; guardarLocal(t); }
+    fimSplash();
   } catch (e) {
-    fimSplash(); $('erro').style.display = 'block';
+    fimSplash(); if (V.length) return;   // já está mostrando a última versão guardada
+    $('erro').style.display = 'block';
     $('erro').innerHTML = '<b>Não foi possível carregar as viagens.</b><br>' + esc(e.message || e) + '<br><small style="color:var(--ink2)">Confira a API_URL no início do script e se o App da Web está implantado com acesso para quem vai abrir o painel.</small>';
   }
 }
@@ -355,7 +371,7 @@ function barra() {
   $('fSet').innerHTML = SETORES.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join(''); $('fSet').value = F.set;
   $('ate').textContent = DIAS.length ? 'Dados até ' + dBr(DIAS[DIAS.length - 1]) + ' (D-1)' : 'Sem dados';
   $('subt').textContent = 'Departamento de Medição · ' + maiu(nomeMes(F.dia));
-  $('titulo').textContent = visao === 'ind' ? 'Previsibilidade da medição' : 'Conferência de viagens'; $('bVis').textContent = visao === 'ind' ? 'Ver as viagens' : 'Voltar ao painel';
+  $('titulo').textContent = visao === 'ind' ? 'Previsibilidade da medição' : 'Conferência de viagens';
 }
 function listas() {
   $('fGrav').querySelectorAll('button').forEach(b => { b.classList.toggle('on', F.grav.has(b.dataset.g)); b.setAttribute('aria-pressed', F.grav.has(b.dataset.g)); });
@@ -578,7 +594,6 @@ function fechar() { const g = $('gav'); g.classList.remove('on'); g.setAttribute
 
 /* ============================ EVENTOS ============================ */
 $('bFecha').onclick = () => { limpaDetalhe(); recolher(); marcar(); $('inc').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-$('bVis').onclick = () => { if (!V.length) return; limpaDetalhe(); troca(visao === 'ind' ? 'conf' : 'ind'); };
 $('fSet').onchange = () => { F.set = $('fSet').value; F.lin = ''; try { localStorage.setItem('medicao.setor', F.set); } catch (e) {} render(); };
 document.querySelectorAll('.alt button').forEach(b => b.onclick = () => { medida = b.dataset.g; document.querySelectorAll('.alt button').forEach(x => x.classList.toggle('on', x === b)); porDia(); });
 $('fGrav').querySelectorAll('button').forEach(b => b.onclick = () => { const g = b.dataset.g; F.grav.has(g) ? F.grav.delete(g) : F.grav.add(g); render(); });
